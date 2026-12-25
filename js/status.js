@@ -5,10 +5,13 @@
  * Das braucht keinen Zugang. Ergebnis je Kanal: true, false oder null (nicht erreichbar).
  */
 export async function frageTwitch(mitglieder) {
+  // Twitch merkt sich jede Bildgröße bis zu 5 Minuten und meldet so lange noch "live".
+  // Jede Minute eine andere Breite ergibt eine frische Antwort.
+  const breite = 80 + (Math.floor(Date.now() / 60000) % 400);
   const paare = await Promise.all(mitglieder.map(async (m) => {
     const login = m.twitch.toLowerCase();
     try {
-      const antwort = await fetch(`https://static-cdn.jtvnw.net/previews-ttv/live_user_${encodeURIComponent(login)}-80x45.jpg`,
+      const antwort = await fetch(`https://static-cdn.jtvnw.net/previews-ttv/live_user_${encodeURIComponent(login)}-${breite}x45.jpg`,
         { method: 'HEAD', cache: 'no-store', signal: AbortSignal.timeout(8000) });
       return [login, antwort.ok ? !antwort.redirected : null];
     } catch { return [login, null]; }

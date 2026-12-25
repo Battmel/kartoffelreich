@@ -5,7 +5,7 @@ import { baueWelt } from './welt.js';
 import { richteMusikEin } from './musik.js';
 import { baueGalerie, galerieFehler } from './galerie.js';
 
-const STATUS_ALLE_MS = 2 * 60 * 1000;
+const STATUS_ALLE_MS = 60 * 1000;
 const vorschau = new URLSearchParams(location.search).get('vorschau') === 'live';
 
 async function aktualisiereStatus(mitglieder) {

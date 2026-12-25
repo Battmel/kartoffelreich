@@ -9,8 +9,21 @@
   <meta property="og:title" content="Das Kartoffelreich">
   <meta property="og:description" content="Fünf Kronen, ein Acker: unsere Gruppe bei Adventure Craft.">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="css/style.css">
-  <script type="module" src="js/app.js"></script>
+  <!-- Nach Änderungen an css/ oder js/ hier überall ?v= erhöhen, sonst zeigen Browser noch alte Dateien. -->
+  <link rel="stylesheet" href="css/style.css?v=4">
+  <script type="importmap">
+  { "imports": {
+    "./js/status.js": "./js/status.js?v=4",
+    "./js/galerie.js": "./js/galerie.js?v=4",
+    "./js/hilfen.js": "./js/hilfen.js?v=4",
+    "./js/medien.js": "./js/medien.js?v=4",
+    "./js/hofstaat.js": "./js/hofstaat.js?v=4",
+    "./js/figur.js": "./js/figur.js?v=4",
+    "./js/musik.js": "./js/musik.js?v=4",
+    "./js/welt.js": "./js/welt.js?v=4"
+  } }
+  </script>
+  <script type="module" src="js/app.js?v=4"></script>
 </head>
 <body>
   <a class="sprung" href="#inhalt">Zum Inhalt springen</a>

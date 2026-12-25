@@ -76,7 +76,7 @@ Der Workflow „Automatik“ füllt die Schatzkammer etwa alle 30 Minuten (`data
 
 ## 4. Live-Status und Twitch-Clips
 
-**Wer live ist, erkennt die Seite von selbst**, ohne Einrichtung. Der Browser prüft dafür alle 2 Minuten das Vorschaubild jedes Kanals bei Twitch. Das ist keine zugesicherte Schnittstelle; fällt sie aus, steht dort „Status unbekannt“.
+**Wer live ist, erkennt die Seite von selbst**, ohne Einrichtung. Der Browser prüft dafür jede Minute das Vorschaubild jedes Kanals bei Twitch. Das ist keine zugesicherte Schnittstelle; fällt sie aus, steht dort „Status unbekannt“.
 
 Freiwillig ist der Twitch-Zugang. Er ergänzt Titel und Spiel des Streams und holt Twitch-Clips:
 
