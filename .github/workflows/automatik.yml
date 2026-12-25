@@ -1,0 +1,56 @@
+# Holt etwa alle 30 Minuten neue YouTube-Videos, TikToks, Uploads und Twitch-Clips
+# und veröffentlicht die Seite neu, wenn sich etwas geändert hat.
+# Freiwillige Secrets für Twitch-Clips und Streamtitel: TWITCH_CLIENT_ID, TWITCH_CLIENT_SECRET
+name: Automatik
+
+on:
+  schedule:
+    - cron: "13,43 * * * *"
+  push:
+    branches: [main]
+    paths: [data/members.json, data/media.json, "assets/uploads/**", scripts/clips_holen.py, .github/workflows/automatik.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+  pages: write
+
+concurrency:
+  group: automatik
+
+jobs:
+  holen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      TWITCH_CLIENT_ID: ${{ secrets.TWITCH_CLIENT_ID }}
+      TWITCH_CLIENT_SECRET: ${{ secrets.TWITCH_CLIENT_SECRET }}
+      GH_TOKEN: ${{ github.token }}
+      ZWEIG: ${{ github.ref_name }}
+      REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - run: pip install -q pillow
+      - run: python scripts/clips_holen.py
+      - run: python scripts/twitch_status.py
+        continue-on-error: true
+      - name: Speichern und veröffentlichen
+        run: |
+          mkdir -p assets/auto
+          git add -A data/auto-media.json data/live-status.json assets/auto
+          if git diff --cached --quiet; then echo "Nichts Neues."; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -qm "Neue Inhalte"
+          git pull --rebase origin "$ZWEIG"
+          git push origin "HEAD:$ZWEIG"
+          # Commits von hier lösen keine Veröffentlichung aus, deshalb ausdrücklich anstoßen.
+          if [ "$(gh api "repos/$REPO/pages" --jq .build_type)" = workflow ]; then
+            gh workflow run deploy.yml --ref "$ZWEIG"
+          else
+            gh api -X POST "repos/$REPO/pages/builds"
+          fi
