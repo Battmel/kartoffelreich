@@ -10,20 +10,20 @@
   <meta property="og:description" content="Fünf Kronen, ein Acker: unsere Gruppe bei Adventure Craft.">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <!-- Nach Änderungen an css/ oder js/ hier überall ?v= erhöhen, sonst zeigen Browser noch alte Dateien. -->
-  <link rel="stylesheet" href="css/style.css?v=4">
+  <link rel="stylesheet" href="css/style.css?v=5">
   <script type="importmap">
   { "imports": {
-    "./js/status.js": "./js/status.js?v=4",
-    "./js/galerie.js": "./js/galerie.js?v=4",
-    "./js/hilfen.js": "./js/hilfen.js?v=4",
-    "./js/medien.js": "./js/medien.js?v=4",
-    "./js/hofstaat.js": "./js/hofstaat.js?v=4",
-    "./js/figur.js": "./js/figur.js?v=4",
-    "./js/musik.js": "./js/musik.js?v=4",
-    "./js/welt.js": "./js/welt.js?v=4"
+    "./js/status.js": "./js/status.js?v=5",
+    "./js/galerie.js": "./js/galerie.js?v=5",
+    "./js/hilfen.js": "./js/hilfen.js?v=5",
+    "./js/medien.js": "./js/medien.js?v=5",
+    "./js/hofstaat.js": "./js/hofstaat.js?v=5",
+    "./js/figur.js": "./js/figur.js?v=5",
+    "./js/musik.js": "./js/musik.js?v=5",
+    "./js/welt.js": "./js/welt.js?v=5"
   } }
   </script>
-  <script type="module" src="js/app.js?v=4"></script>
+  <script type="module" src="js/app.js?v=5"></script>
 </head>
 <body>
   <a class="sprung" href="#inhalt">Zum Inhalt springen</a>
@@ -42,15 +42,20 @@
       <div class="kopf-text">
         <h1><img class="logo" src="assets/img/logo.png" alt="Das Kartoffelreich" width="228" height="98"></h1>
         <p class="unterzeile">Fünf Kronen, ein Acker: unsere Gruppe bei Adventure Craft.</p>
-        <div class="musik" id="musik" role="group" aria-label="Musikspieler" data-sekunden="224" hidden>
-          <audio id="lied" src="assets/musik/die-sage-vom-kartoffelreich.mp3" preload="none"></audio>
-          <button class="lied-knopf" id="lied-knopf" type="button" aria-label="Song abspielen">
+        <div class="musik" id="musik" role="group" aria-label="Musikvideo" data-sekunden="224" hidden>
+          <div class="kino">
+            <video id="lied" src="assets/musik/musikvideo.mp4" poster="assets/img/musikvideo.jpg" preload="none" playsinline width="1280" height="720" aria-label="Musikvideo: Die Sage vom Kartoffelreich"></video>
+            <button class="gross" id="lied-gross" type="button" aria-label="Vollbild">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 1h5v2H3v3H1zM10 1h5v5h-2V3h-3zM1 10h2v3h3v2H1zM13 10h2v5h-5v-2h3z"/></svg>
+            </button>
+          </div>
+          <button class="lied-knopf" id="lied-knopf" type="button" aria-label="Musikvideo abspielen">
             <svg viewBox="0 0 16 16" aria-hidden="true"><path class="z-start" d="M3 1h3v2h3v2h3v2h2v2h-2v2H9v2H6v2H3z"/><path class="z-pause" d="M3 2h4v12H3zM9 2h4v12H9z"/></svg>
           </button>
           <div class="lied-info">
             <p><strong>Die Sage vom Kartoffelreich</strong> <span>von ZOMECrash</span></p>
             <div class="lied-zeile">
-              <input id="lied-verlauf" type="range" min="0" max="224" value="0" step="1" aria-label="Stelle im Song">
+              <input id="lied-verlauf" type="range" min="0" max="224" value="0" step="1" aria-label="Stelle im Video">
               <span id="lied-zeit">0:00 / 3:44</span>
             </div>
           </div>
@@ -140,7 +145,7 @@
     </div>
   </footer>
 
-  <button class="knopf klein lied-mini" id="lied-mini" type="button" hidden>Song anhalten</button>
+  <button class="knopf klein lied-mini" id="lied-mini" type="button" hidden>Musikvideo anhalten</button>
 
   <dialog id="buehne" aria-labelledby="buehne-titel">
     <div class="buehne-kopf">

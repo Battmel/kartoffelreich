@@ -104,10 +104,10 @@ Das Secret gehört **niemals** in eine Datei im Repo. Ist es doch einmal öffent
 Ein Doppelklick auf `index.html` genügt nicht, weil Browser dann keine JSON-Dateien laden. Starte stattdessen in diesem Ordner:
 
 ```
-py -3 -m http.server 8350
+py -3 scripts/vorschau.py
 ```
 
-und öffne `http://localhost:8350`. Unter macOS und Linux heißt der Befehl `python3 -m http.server 8350`.
+und öffne `http://localhost:8350`. Unter macOS und Linux heißt der Befehl `python3 scripts/vorschau.py`.
 
 Daten prüfen: `py -3 scripts/pruefe_daten.py`
 
@@ -127,7 +127,7 @@ data/live-status.json          wird automatisch geschrieben
 assets/uploads/                eure Bilder und MP4s
 assets/auto/                   Vorschaubilder der TikToks, automatisch
 assets/skins/                  Ersatzfiguren
-assets/musik/                  der Song im Seitenkopf (Titel und Datei stehen in index.html)
+assets/musik/                  das Musikvideo im Seitenkopf (Titel und Datei stehen in index.html, höchstens 25 MB)
 scripts/twitch_status.py       fragt Twitch ab
 scripts/clips_holen.py         holt YouTube, TikTok, Uploads und Twitch-Clips
 scripts/pruefe_daten.py        prüft die JSON-Dateien

@@ -77,6 +77,11 @@ section { padding-block: clamp(3rem, 7vw, 6rem); }
   display: flex; flex-wrap: wrap; align-items: center; gap: .7rem .9rem; margin-top: 1.4rem; padding: .8rem .9rem; text-align: left;
   color: var(--tinte); background: var(--grau); border: 3px solid #000; box-shadow: inset 3px 3px 0 #fff, inset -3px -3px 0 #6b6b6b; font: 500 .92rem/1.4 var(--text);
 }
+.kino { position: relative; flex: 1 0 100%; border: 3px solid; border-color: #373737 #fff #fff #373737; background: #000; }
+.kino video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; cursor: pointer; }
+.gross { position: absolute; right: .5rem; bottom: .5rem; width: 2.75rem; height: 2.75rem; display: grid; place-items: center; padding: 0; background: #000a; border: 2px solid #fff8; cursor: pointer; }
+.gross:hover { background: #6673a8; }
+.gross svg { width: 1.3rem; height: 1.3rem; fill: #fff; }
 .lied-knopf { flex: none; width: 3rem; height: 3rem; display: grid; place-items: center; padding: 0; background: #8b8b8b; border: 3px solid; border-color: #373737 #fff #fff #373737; cursor: pointer; }
 .lied-knopf:hover { background: #a9b1d6; }
 .lied-knopf svg { width: 1.4rem; height: 1.4rem; fill: #fff; }

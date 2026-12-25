@@ -1,4 +1,4 @@
-// Musikspieler im Seitenkopf. Startet nie von selbst und lädt den Song erst beim ersten Abspielen.
+// Musikvideo im Seitenkopf. Startet nie von selbst und lädt erst beim ersten Abspielen.
 
 const zeit = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
@@ -54,7 +54,7 @@ export function richteMusikEin() {
   const zeigeZustand = () => {
     const laeuft = !lied.paused;
     spieler.classList.toggle('laeuft', laeuft);
-    knopf.setAttribute('aria-label', laeuft ? 'Song anhalten' : 'Song abspielen');
+    knopf.setAttribute('aria-label', laeuft ? 'Musikvideo anhalten' : 'Musikvideo abspielen');
     mini.hidden = !laeuft || sichtbar;
   };
 
@@ -63,12 +63,20 @@ export function richteMusikEin() {
     try { await lied.play(); } catch (fehler) {
       if (fehler.name === 'AbortError') return; // zu schnell wieder angehalten
       console.error(fehler);
-      uhr.textContent = 'Song nicht abspielbar';
+      uhr.textContent = 'Video nicht abspielbar';
     }
   };
 
   richteLautstaerkeEin(lied);
   knopf.addEventListener('click', umschalten);
+  // Im Vollbild übernimmt die Steuerung des Browsers, sonst würde ein Klick doppelt zählen.
+  lied.addEventListener('click', () => { if (!lied.controls) umschalten(); });
+  $('lied-gross').addEventListener('click', () => {
+    if (lied.requestFullscreen) lied.requestFullscreen().catch(console.error);
+    else lied.webkitEnterFullscreen?.(); // iPhone
+    if (lied.paused) umschalten();
+  });
+  document.addEventListener('fullscreenchange', () => { lied.controls = document.fullscreenElement === lied; });
   mini.addEventListener('click', () => { lied.pause(); knopf.focus({ preventScroll: true }); });
   verlauf.addEventListener('input', () => { lied.currentTime = Number(verlauf.value); zeigeZeit(); });
   for (const e of ['play', 'pause', 'ended']) lied.addEventListener(e, zeigeZustand);
