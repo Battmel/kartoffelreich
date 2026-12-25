@@ -1,6 +1,7 @@
 import { ladeJson, richteBuehneEin } from './hilfen.js';
 import { baueHofstaat, zeigeStatus } from './hofstaat.js';
-import { werteAus, vorschauStatus } from './status.js';
+import { werteAus, vorschauStatus, frageTwitch, verbinde } from './status.js';
+import { baueWelt } from './welt.js';
 import { richteMusikEin } from './musik.js';
 import { baueGalerie, galerieFehler } from './galerie.js';
 
@@ -8,11 +9,13 @@ const STATUS_ALLE_MS = 2 * 60 * 1000;
 const vorschau = new URLSearchParams(location.search).get('vorschau') === 'live';
 
 async function aktualisiereStatus(mitglieder) {
-  const roh = vorschau ? vorschauStatus(mitglieder) : await ladeJson('data/live-status.json').catch(() => null);
-  zeigeStatus(werteAus(roh, mitglieder), mitglieder, vorschau);
+  if (vorschau) { zeigeStatus(werteAus(vorschauStatus(mitglieder), mitglieder), mitglieder, true); return; }
+  const [roh, direkt] = await Promise.all([ladeJson('data/live-status.json').catch(() => null), frageTwitch(mitglieder)]);
+  zeigeStatus(verbinde(werteAus(roh, mitglieder), direkt), mitglieder);
 }
 
 async function start() {
+  baueWelt();
   richteBuehneEin();
   richteMusikEin();
   const [mitglieder, medien, automatisch] = await Promise.all([

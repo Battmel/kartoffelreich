@@ -34,8 +34,8 @@ def pruefe_quelle(ort, feld, wert):
         fehler.append(f'{ort}: "{feld}" fehlt.')
     elif wert.startswith("https://"):
         return
-    elif not re.fullmatch(r"assets/uploads/[A-Za-z0-9_.\-/]+", wert):
-        fehler.append(f'{ort}: "{feld}" muss mit https:// oder assets/uploads/ beginnen und darf keine Leerzeichen oder Umlaute enthalten ({wert}).')
+    elif not re.fullmatch(r"assets/(uploads|auto)/[^?#%\\:]+", wert):
+        fehler.append(f'{ort}: "{feld}" muss mit https:// oder assets/uploads/ beginnen und darf keines der Zeichen ? # % enthalten ({wert}).')
     elif not vorhanden(wert):
         fehler.append(f"{ort}: Datei {wert} gibt es nicht. Groß- und Kleinschreibung muss genau stimmen.")
 

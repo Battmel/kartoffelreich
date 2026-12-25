@@ -1,9 +1,9 @@
 // Erkennt, was hinter einem Clip-Link steckt.
 
 const HTTPS = /^https:\/\//i;
-export const LOKAL = /^assets\/uploads\/[\w.\-/]+$/;
+export const LOKAL = /^assets\/(uploads|auto)\/[^?#%\\:]+$/;
 
-/** Nur https-Links und Dateien aus assets/uploads/ sind erlaubt. */
+/** Nur https-Links und Dateien aus assets/uploads/ und assets/auto/ sind erlaubt. */
 export function istErlaubt(quelle) {
   return typeof quelle === 'string' && !quelle.includes('..') && (HTTPS.test(quelle) || LOKAL.test(quelle));
 }

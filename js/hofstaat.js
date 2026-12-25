@@ -1,9 +1,8 @@
-// Die fünf Karten, die Türme der Burg und alles, was sich mit dem Live-Status ändert.
+// Die fünf Karten und alles, was sich mit dem Live-Status ändert.
 import { el, svg, vorZeit, aufzaehlen, zeigeBuehne, einbettung } from './hilfen.js';
 import { baueFigur, richteBewegungEin } from './figur.js';
+import { setzeBurg } from './welt.js';
 
-// Mitte und Oberkante der fünf Türme in assets/img/szene.png
-const TUERME = [[176, 52], [208, 44], [240, 30], [272, 44], [304, 52]];
 const MARKEN = { live: 'LIVE', offline: 'Offline', unbekannt: 'Status unbekannt' };
 const twitchUrl = (m) => `https://www.twitch.tv/${encodeURIComponent(m.twitch)}`;
 
@@ -12,11 +11,30 @@ function twitchZeichen() {
     svg('path', { fill: 'currentColor', 'fill-rule': 'evenodd', d: 'M5 1 1 5v14h5v4l4-4h4l9-9V1H5Zm16 8-4 4h-4l-3.500 3.500V13H6V3h15v6ZM16 5h2v5h-2V5Zm-5 0h2v5h-2V5Z' }));
 }
 
+/** Kopf des Skins von vorn: Gesicht und darüber die zweite Schicht. */
+function gesicht(m) {
+  const quelle = skinQuelle(m);
+  const c = el('canvas', { class: 'gesicht', width: 8, height: 8, 'aria-hidden': 'true' });
+  if (!quelle) return c;
+  const bild = new Image();
+  bild.onload = () => {
+    const g = c.getContext('2d');
+    g.drawImage(bild, 8, 8, 8, 8, 0, 0, 8, 8);
+    g.drawImage(bild, 40, 8, 8, 8, 0, 0, 8, 8);
+  };
+  bild.src = quelle;
+  return c;
+}
+
+function skinQuelle(m) {
+  const name = (m.minecraft ?? '').trim();
+  return m.skinDatei || (name && `https://minotar.net/skin/${encodeURIComponent(name)}`);
+}
+
 /** Zeigt sofort das Ersatzbild und tauscht es gegen die 3D-Figur, sobald der Skin geladen ist. */
 function skinBild(m) {
   const bild = el('img', { src: m.ersatzSkin, alt: `Spielfigur von ${m.name}`, class: 'pixel', width: 160, height: 360 });
-  const name = (m.minecraft ?? '').trim();
-  const quelle = m.skinDatei || (name && `https://minotar.net/skin/${encodeURIComponent(name)}`);
+  const quelle = skinQuelle(m);
   if (!quelle) return bild;
   const probe = new Image();
   probe.onload = () => bild.replaceWith(baueFigur(probe.src, probe.naturalHeight, { name: m.name, schmal: m.arme === 'schmal' }));
@@ -52,15 +70,7 @@ export function baueHofstaat(mitglieder) {
   knopf.hidden = false;
   richteBewegungEin(knopf, document.getElementById('karten'));
 
-  document.getElementById('tuerme').replaceChildren(...mitglieder.slice(0, TUERME.length).map((m, i) => {
-    const [x, y] = TUERME[i];
-    const f = y - 20;
-    return svg('g', { class: 'turm', id: `turm-${m.id}` },
-      svg('rect', { class: 'schein', x: x - 6, y: y + 3, width: 12, height: 15 }),
-      svg('rect', { class: 'fenster', x: x - 2, y: y + 7, width: 4, height: 7 }),
-      svg('path', { class: 'fahne-a', fill: m.farbe, d: `M${x + 1} ${f}h9v2h-2v2h2v2h-9z` }),
-      svg('path', { class: 'fahne-b', fill: m.farbe, d: `M${x + 1} ${f}h3v1h6v2h-2v2h2v2h-6v-1h-3z` }));
-  }));
+  setzeBurg(mitglieder, []);
 }
 
 function zeigeStream(m) {
@@ -77,7 +87,7 @@ function statusText(status, vorschau) {
     case 'nicht-eingerichtet': return ['Der Live-Status ist noch nicht mit Twitch verbunden. Bis dahin verraten dir die Kanäle selbst, wer streamt.', true];
     case 'veraltet': return [`Der Live-Status ist veraltet${Number.isFinite(status.alter) ? ` (letzte Meldung ${vorZeit(status.alter)})` : ''}. Schau direkt auf den Kanälen vorbei.`, true];
     case 'fehler': return ['Der Live-Status konnte nicht geladen werden. Schau direkt auf den Kanälen vorbei.', true];
-    default: return [`Zuletzt bestätigt: ${vorZeit(status.alter)}`, false];
+    default: return [`Live-Status zuletzt geprüft: ${vorZeit(status.alter)}`, false];
   }
 }
 
@@ -106,17 +116,18 @@ export function zeigeStatus(status, mitglieder, vorschau = false) {
     const sendung = karte.querySelector('.sendung');
     sendung.hidden = !(zustand === 'live' && (spiel || titel));
     sendung.textContent = spiel ? `Spielt ${spiel}` : titel ?? '';
-    document.getElementById(`turm-${m.id}`)?.classList.toggle('an', zustand === 'live');
   }
 
   const live = mitglieder.filter((m) => zustandVon(m).zustand === 'live');
+  setzeBurg(mitglieder, live);
   const leiste = document.getElementById('liveleiste');
   leiste.hidden = live.length === 0;
   leiste.replaceChildren(...live.map((m) => el('div', { class: 'live-eintrag' },
-    el('p', {}, el('strong', {}, `${m.name} ist live`), zustandVon(m).titel ? `: ${zustandVon(m).titel}` : ''),
+    gesicht(m),
+    el('div', { class: 'blase' }, el('p', {}, el('strong', {}, `${m.name} ist live`), zustandVon(m).titel ? `: ${zustandVon(m).titel}` : ''),
     el('div', { class: 'taten' },
       el('button', { class: 'knopf klein', type: 'button', 'aria-label': `Stream von ${m.name} hier ansehen`, klick: () => zeigeStream(m) }, 'Hier ansehen'),
-      el('a', { class: 'knopf klein', href: twitchUrl(m), target: '_blank', rel: 'noopener', 'aria-label': `Stream von ${m.name} auf Twitch öffnen` }, 'Auf Twitch öffnen')))));
+      el('a', { class: 'knopf klein', href: twitchUrl(m), target: '_blank', rel: 'noopener', 'aria-label': `Stream von ${m.name} auf Twitch öffnen` }, 'Auf Twitch öffnen'))))));
 
   const funk = document.getElementById('burgfunk');
   if (live.length) funk.textContent = `In der Burg brennt Licht: ${aufzaehlen(live.map((m) => m.name))} ${live.length > 1 ? 'sind' : 'ist'} live.`;

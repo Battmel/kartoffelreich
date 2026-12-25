@@ -1,5 +1,32 @@
-// Wertet data/live-status.json aus.
+// Live-Status: fragt Twitch direkt aus dem Browser und ergänzt Titel aus data/live-status.json.
 
+/**
+ * Twitch leitet das Vorschaubild eines Kanals auf ein Platzhalterbild um, wenn er offline ist.
+ * Das braucht keinen Zugang. Ergebnis je Kanal: true, false oder null (nicht erreichbar).
+ */
+export async function frageTwitch(mitglieder) {
+  const paare = await Promise.all(mitglieder.map(async (m) => {
+    const login = m.twitch.toLowerCase();
+    try {
+      const antwort = await fetch(`https://static-cdn.jtvnw.net/previews-ttv/live_user_${encodeURIComponent(login)}-80x45.jpg`,
+        { method: 'HEAD', cache: 'no-store', signal: AbortSignal.timeout(8000) });
+      return [login, antwort.ok ? !antwort.redirected : null];
+    } catch { return [login, null]; }
+  }));
+  return Object.fromEntries(paare);
+}
+
+/** Die direkte Auskunft ist frischer und geht vor. */
+export function verbinde(stand, direkt) {
+  const logins = Object.keys(stand.kanaele);
+  if (logins.every((l) => direkt[l] == null)) return stand;
+  const kanaele = Object.fromEntries(logins.map((l) => {
+    if (direkt[l] == null) return [l, stand.kanaele[l]];
+    if (!direkt[l]) return [l, { zustand: 'offline' }];
+    return [l, stand.kanaele[l].zustand === 'live' ? stand.kanaele[l] : { zustand: 'live' }];
+  }));
+  return { lage: 'ok', alter: 0, kanaele };
+}
 const STUNDE = 3600 * 1000;
 // Das Skript bestätigt den Stand stündlich, solange jemand live ist, sonst alle 6 Stunden.
 // Bleibt die Bestätigung aus, zeigen wir lieber "unbekannt" als etwas Falsches.

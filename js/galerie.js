@@ -5,8 +5,8 @@ import { deuteClip, istErlaubt } from './medien.js';
 
 const REIHENFOLGE = ['zomecrash', 'battmel', 'pat', 'jenny', 'kim'];
 const TYPEN = [['alle', 'Alles'], ['bild', 'Bilder'], ['clip', 'Clips']];
-const HERKUNFT = { twitch: 'Twitch-Clip', youtube: 'YouTube-Video', tiktok: 'TikTok', tiktokprofil: 'TikTok-Profil', video: 'Video', link: 'Externer Clip' };
-const PORTION = 12; // so viele Karten auf einmal
+const HERKUNFT = { twitch: 'Twitch-Clip', youtube: 'YouTube-Video', tiktok: 'TikTok-Video', tiktokprofil: 'TikTok-Profil', video: 'Video', link: 'Externer Clip' };
+const PORTION = 24; // so viele Karten auf einmal
 const wahl = { mitglied: 'alle', typ: 'alle' };
 
 const alsListe = (wert) => (Array.isArray(wert) ? wert : [wert]).filter(Boolean);
@@ -68,14 +68,14 @@ function karte(e, namen) {
       e.beschreibung && el('p', { class: 'was' }, e.beschreibung)));
 }
 
-/** Ein Eintrag je TikTok-Konto aus data/members.json. */
-const tiktokProfile = (mitglieder) => mitglieder.filter((m) => m.tiktok).map((m) => ({
+/** Ersatz, solange für ein TikTok-Konto noch keine einzelnen Videos geholt wurden. */
+const tiktokProfile = (mitglieder, roh) => mitglieder.filter((m) => m.tiktok && !roh.some((e) => e?.quelle === `tiktok:${m.id}`)).map((m) => ({
   typ: 'clip', oben: true, titel: `TikToks von ${m.name}`, mitglied: [m.id],
   src: `https://www.tiktok.com/@${m.tiktok.trim().replace(/^@/, '')}`, beschreibung: 'Immer die neuesten Videos.',
 }));
 
 export function baueGalerie(roh, mitglieder) {
-  const eintraege = pruefe([...tiktokProfile(mitglieder), ...roh]);
+  const eintraege = pruefe([...tiktokProfile(mitglieder, roh), ...roh]);
   const namen = new Map(mitglieder.map((m) => [m.id, m.name]));
   const sortiert = [...mitglieder].sort((a, b) => REIHENFOLGE.indexOf(a.id) - REIHENFOLGE.indexOf(b.id));
 

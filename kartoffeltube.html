@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kartoffeltube | Das Kartoffelreich</title>
+  <meta name="description" content="Gemeinsam YouTube und TikTok schauen, mit Webcams, Chat und Nicht-Lachen-Challenge.">
+  <meta name="theme-color" content="#141634">
+  <meta property="og:title" content="Kartoffeltube">
+  <meta property="og:description" content="Gemeinsam YouTube und TikTok schauen, mit Webcams, Chat und Nicht-Lachen-Challenge.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="tube">
+  <nav class="menue" aria-label="Hauptmenü">
+    <a href="./">Startseite</a>
+    <a href="./#hofstaat">Hofstaat</a>
+    <a href="./#schatzkammer">Schatzkammer</a>
+    <a href="kartoffeltube.html" aria-current="page">Kartoffeltube</a>
+    <a class="extern" href="https://battmel.github.io/kartoffeltube/" target="_blank" rel="noopener">Großes Fenster</a>
+  </nav>
+  <iframe id="tube" src="https://battmel.github.io/kartoffeltube/" title="Kartoffeltube"
+    allow="camera; microphone; autoplay; fullscreen; encrypted-media; clipboard-write; picture-in-picture" allowfullscreen></iframe>
+  <script>
+    // Einladungen der Form kartoffeltube.html?room=CODE landen direkt im Raum.
+    const raum = new URLSearchParams(location.search).get('room');
+    if (raum) document.getElementById('tube').src += `?room=${encodeURIComponent(raum)}`;
+  </script>
+</body>
+</html>

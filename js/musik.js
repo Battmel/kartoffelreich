@@ -21,6 +21,7 @@ function richteLautstaerkeEin(lied) {
   const zeige = () => {
     const aus = ton.stumm || ton.wert === 0;
     regler.value = ton.stumm ? 0 : ton.wert;
+    regler.style.setProperty('--p', `${regler.value}%`);
     regler.setAttribute('aria-valuetext', aus ? 'stumm' : `${ton.wert} Prozent`);
     wert.textContent = aus ? 'Stumm' : `${ton.wert} %`;
     stumm.classList.toggle('aus', aus);
@@ -44,6 +45,7 @@ export function richteMusikEin() {
   const zeigeZeit = () => {
     verlauf.max = Math.floor(laenge());
     verlauf.value = lied.currentTime;
+    verlauf.style.setProperty('--p', `${(lied.currentTime / laenge()) * 100}%`);
     verlauf.setAttribute('aria-valuetext', `${zeit(lied.currentTime)} von ${zeit(laenge())}`);
     uhr.textContent = `${zeit(lied.currentTime)} / ${zeit(laenge())}`;
   };
