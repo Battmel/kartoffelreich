@@ -1,0 +1,54 @@
+[
+  {
+    "id": "zomecrash",
+    "name": "ZOMECrash",
+    "twitch": "zomecrash",
+    "youtube": "UClbrbvAnhFEFFcakm4eGbMw",
+    "tiktok": "",
+    "minecraft": "ZOMECrashh",
+    "farbe": "#7fa845",
+    "ersatzSkin": "assets/skins/zomecrash.svg"
+  },
+  {
+    "id": "battmel",
+    "name": "Battmel",
+    "twitch": "battmel",
+    "youtube": "UCy0bYysAmtPOfypwPxUkZ1Q",
+    "tiktok": "battmel",
+    "minecraft": "BattmelHD",
+    "farbe": "#d99a2b",
+    "ersatzSkin": "assets/skins/battmel.svg"
+  },
+  {
+    "id": "kim",
+    "name": "garkeinempfang",
+    "twitch": "garkeinempfang",
+    "youtube": "",
+    "tiktok": "garkeinempfang",
+    "minecraft": "KeinEmpfang",
+    "arme": "schmal",
+    "farbe": "#a48ad0",
+    "ersatzSkin": "assets/skins/kim.svg"
+  },
+  {
+    "id": "jenny",
+    "name": "Tschenny69",
+    "twitch": "tschenny69",
+    "youtube": "",
+    "tiktok": "tschenny69_",
+    "minecraft": "Apfelmus321",
+    "arme": "schmal",
+    "farbe": "#cf5f46",
+    "ersatzSkin": "assets/skins/jenny.svg"
+  },
+  {
+    "id": "pat",
+    "name": "Pat",
+    "twitch": "pat_x_x_",
+    "youtube": "",
+    "tiktok": "",
+    "minecraft": "Pat_x_x",
+    "farbe": "#5b93b5",
+    "ersatzSkin": "assets/skins/pat.svg"
+  }
+]
