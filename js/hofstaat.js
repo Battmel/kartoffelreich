@@ -1,6 +1,6 @@
 // Die fünf Karten und alles, was sich mit dem Live-Status ändert.
 import { el, svg, vorZeit, aufzaehlen, zeigeBuehne, einbettung } from './hilfen.js';
-import { baueFigur, richteBewegungEin } from './figur.js';
+import { baueFigur, richteBewegungEin, skinQuelle } from './figur.js';
 import { setzeBurg } from './welt.js';
 
 const MARKEN = { live: 'LIVE', offline: 'Offline', unbekannt: 'Status unbekannt' };
@@ -24,11 +24,6 @@ function gesicht(m) {
   };
   bild.src = quelle;
   return c;
-}
-
-function skinQuelle(m) {
-  const name = (m.minecraft ?? '').trim();
-  return m.skinDatei || (name && `https://minotar.net/skin/${encodeURIComponent(name)}`);
 }
 
 /** Zeigt sofort das Ersatzbild und tauscht es gegen die 3D-Figur, sobald der Skin geladen ist. */
@@ -68,7 +63,7 @@ export function baueHofstaat(mitglieder) {
 
   const knopf = document.getElementById('bewegung');
   knopf.hidden = false;
-  richteBewegungEin(knopf, document.getElementById('karten'));
+  richteBewegungEin(knopf, document.getElementById('karten'), document.getElementById('volk'));
 
   setzeBurg(mitglieder, []);
 }

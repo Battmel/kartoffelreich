@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Minispiele | Das Kartoffelreich</title>
+  <meta name="description" content="Sieben kleine Spiele aus dem Kartoffelreich: ernten, hauen, backen, rennen, schneiden, herrschen und verteidigen.">
+  <meta name="theme-color" content="#141634">
+  <meta property="og:title" content="Minispiele aus dem Kartoffelreich">
+  <meta property="og:description" content="Sieben kleine Spiele rund um die Kartoffel.">
+  <meta property="og:image" content="https://battmel.github.io/kartoffelreich/assets/img/wappen.png">
+  <link rel="icon" href="assets/img/wappen.png" type="image/png">
+  <!-- Nach Änderungen an css/ oder js/ hier überall ?v= erhöhen, sonst zeigen Browser noch alte Dateien. -->
+  <link rel="stylesheet" href="css/style.css?v=11">
+  <link rel="stylesheet" href="css/spiele.css?v=11">
+  <script type="importmap">
+  { "imports": {
+    "./js/hilfen.js": "./js/hilfen.js?v=11",
+    "./js/welt.js": "./js/welt.js?v=11",
+    "./js/bestenliste.js": "./js/bestenliste.js?v=11",
+    "./js/spiele/rahmen.js": "./js/spiele/rahmen.js?v=11",
+    "./js/spiele/bilder.js": "./js/spiele/bilder.js?v=11",
+    "./js/spiele/figuren.js": "./js/spiele/figuren.js?v=11",
+    "./js/spiele/ernte.js": "./js/spiele/ernte.js?v=11",
+    "./js/spiele/hau.js": "./js/spiele/hau.js?v=11",
+    "./js/spiele/ofen.js": "./js/spiele/ofen.js?v=11",
+    "./js/spiele/runner.js": "./js/spiele/runner.js?v=11",
+    "./js/spiele/pommes.js": "./js/spiele/pommes.js?v=11",
+    "./js/spiele/koenig.js": "./js/spiele/koenig.js?v=11",
+    "./js/spiele/turm.js": "./js/spiele/turm.js?v=11"
+  } }
+  </script>
+  <script type="module" src="js/minispiele.js?v=11"></script>
+</head>
+<body class="spiele">
+  <nav class="menue" aria-label="Hauptmenü">
+    <a class="menue-wappen" href="./"><img src="assets/img/wappen.png" alt="Das Kartoffelreich" width="112" height="112"></a>
+    <a href="./">Startseite</a>
+    <a href="./#hofstaat">Hofstaat</a>
+    <a href="./#schatzkammer">Schatzkammer</a>
+    <a href="minispiele.html" aria-current="page">Minispiele</a>
+    <a href="kartoffeltube.html">Kartoffeltube</a>
+    <a href="bewertung.html">Bewertungen</a>
+  </nav>
+  <main class="breite">
+    <section id="uebersicht">
+      <h1 class="schild">Minispiele</h1>
+      <p class="vorspann">Such dir was aus. Der Acker kann warten.</p>
+      <ul class="kacheln" id="kacheln"></ul>
+      <noscript><p class="tafel">Ohne JavaScript bleibt die Kartoffel roh. Bitte schalte es ein.</p></noscript>
+    </section>
+    <section id="spiel" hidden></section>
+    <div class="tafel bestenliste" id="bestenliste">
+      <h2 id="liste-titel">Rangliste</h2>
+      <div class="filtergruppe" id="liste-spiel" role="group" aria-label="Spiel wählen"></div>
+      <div class="filtergruppe" id="liste-zeit" role="group" aria-label="Zeitraum wählen"></div>
+      <ol class="liste" id="liste"></ol>
+      <p id="liste-hinweis" role="status"></p>
+    </div>
+  </main>
+  <footer class="fuss">
+    <div class="breite">
+      <p>Kein offizielles Minecraft-Produkt. Nicht von Mojang oder Microsoft genehmigt oder mit ihnen verbunden.</p>
+    </div>
+  </footer>
+</body>
+</html>

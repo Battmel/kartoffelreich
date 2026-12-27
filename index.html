@@ -8,43 +8,52 @@
   <meta name="theme-color" content="#141634">
   <meta property="og:title" content="Das Kartoffelreich">
   <meta property="og:description" content="Fünf Kronen, ein Acker: unsere Gruppe bei Adventure Craft.">
-  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <meta property="og:image" content="https://battmel.github.io/kartoffelreich/assets/img/wappen.png">
+  <link rel="icon" href="assets/img/wappen.png" type="image/png">
   <!-- Nach Änderungen an css/ oder js/ hier überall ?v= erhöhen, sonst zeigen Browser noch alte Dateien. -->
-  <link rel="stylesheet" href="css/style.css?v=5">
+  <link rel="stylesheet" href="css/style.css?v=11">
   <script type="importmap">
   { "imports": {
-    "./js/status.js": "./js/status.js?v=5",
-    "./js/galerie.js": "./js/galerie.js?v=5",
-    "./js/hilfen.js": "./js/hilfen.js?v=5",
-    "./js/medien.js": "./js/medien.js?v=5",
-    "./js/hofstaat.js": "./js/hofstaat.js?v=5",
-    "./js/figur.js": "./js/figur.js?v=5",
-    "./js/musik.js": "./js/musik.js?v=5",
-    "./js/welt.js": "./js/welt.js?v=5"
+    "./js/status.js": "./js/status.js?v=11",
+    "./js/galerie.js": "./js/galerie.js?v=11",
+    "./js/hilfen.js": "./js/hilfen.js?v=11",
+    "./js/medien.js": "./js/medien.js?v=11",
+    "./js/hofstaat.js": "./js/hofstaat.js?v=11",
+    "./js/figur.js": "./js/figur.js?v=11",
+    "./js/musik.js": "./js/musik.js?v=11",
+    "./js/arbeiter.js": "./js/arbeiter.js?v=11",
+    "./js/bestenliste.js": "./js/bestenliste.js?v=11",
+    "./js/welt.js": "./js/welt.js?v=11"
   } }
   </script>
-  <script type="module" src="js/app.js?v=5"></script>
+  <script type="module" src="js/app.js?v=11"></script>
 </head>
 <body>
   <a class="sprung" href="#inhalt">Zum Inhalt springen</a>
 
-  <div class="welt" id="welt" aria-hidden="true"></div>
+  <div class="welt" id="welt" aria-hidden="true"><div class="volk" id="volk"></div></div>
 
   <header class="kopf" id="kopf">
     <nav class="menue" aria-label="Hauptmenü">
       <a href="#gruppe">Über uns</a>
       <a href="#hofstaat">Hofstaat</a>
       <a href="#schatzkammer">Schatzkammer</a>
+      <a href="minispiele.html">Minispiele</a>
       <a href="kartoffeltube.html">Kartoffeltube</a>
+      <a href="bewertung.html">Bewertungen</a>
       <a class="discord" href="https://discord.com/invite/fwfsAfuX9q" target="_blank" rel="noopener">Discord</a>
     </nav>
     <div class="kopf-innen">
       <div class="kopf-text">
-        <h1><img class="logo" src="assets/img/logo.png" alt="Das Kartoffelreich" width="228" height="98"></h1>
+        <h1><img class="logo" src="assets/img/wappen.png" alt="Das Kartoffelreich" width="112" height="112"></h1>
         <p class="unterzeile">Fünf Kronen, ein Acker: unsere Gruppe bei Adventure Craft.</p>
+        <a class="wochenkoenig" id="wochenkoenig" href="minispiele.html" hidden>
+          <svg viewBox="0 0 10 5" aria-hidden="true"><path fill="#ffd84d" d="M0 0h1v1h1v1h1V1h1V0h2v1h1v1h1V1h1V0h1v4H0z"/><path fill="#c08a1a" d="M0 4h10v1H0z"/><path fill="#d41c1c" d="M2 3h1v1H2zM7 3h1v1H7z"/></svg>
+          <span>Kartoffelkönig der Woche: <strong id="wochenkoenig-name"></strong></span>
+        </a>
         <div class="musik" id="musik" role="group" aria-label="Musikvideo" data-sekunden="224" hidden>
           <div class="kino">
-            <video id="lied" src="assets/musik/musikvideo.mp4" poster="assets/img/musikvideo.jpg" preload="none" playsinline width="1280" height="720" aria-label="Musikvideo: Die Sage vom Kartoffelreich"></video>
+            <video id="lied" src="assets/musik/musikvideo.mp4?v=4" poster="assets/img/musikvideo.jpg?v=4" preload="none" playsinline width="1280" height="720" aria-label="Musikvideo: Die Sage vom Kartoffelreich"></video>
             <button class="gross" id="lied-gross" type="button" aria-label="Vollbild">
               <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 1h5v2H3v3H1zM10 1h5v5h-2V3h-3zM1 10h2v3h3v2H1zM13 10h2v5h-5v-2h3z"/></svg>
             </button>
@@ -98,10 +107,20 @@
         <p>Jeder Turm gehört einem von uns. Brennt im Fenster Licht, läuft gerade ein Stream.</p>
         <p>Weiter unten triffst du den Hofstaat, noch tiefer liegt die Schatzkammer mit unseren Clips und Bildern.</p>
       </div>
-      <div class="tafel ganz">
+      <div class="tafel">
+        <h2>Minispiele</h2>
+        <p>Ernten, hauen, backen, rennen: sieben kleine Spiele rund um die Kartoffel, am PC und am Handy.</p>
+        <p><a class="knopf" href="minispiele.html">Jetzt spielen</a></p>
+      </div>
+      <div class="tafel">
         <h2>Kartoffeltube</h2>
         <p>Schau mit Freunden YouTube und TikTok, mit Webcams, Chat und Nicht-Lachen-Challenge. Gebaut von Battmel.</p>
         <p><a class="knopf" href="kartoffeltube.html">Kartoffeltube öffnen</a></p>
+      </div>
+      <div class="tafel ganz">
+        <h2>Deine Meinung</h2>
+        <p>Wie gefällt dir die Webseite? Gib uns Sterne und schreib einen Satz dazu.</p>
+        <p><a class="knopf" href="bewertung.html">Webseite bewerten</a></p>
       </div>
     </section>
 
@@ -132,6 +151,7 @@
           <div class="filtergruppe" id="filter-typ" role="group" aria-label="Nach Typ filtern"></div>
         </div>
         <p class="anzahl" id="anzahl" role="status"></p>
+        <p class="twitch-kanaele" id="twitch-kanaele" hidden></p>
         <ul class="galerie" id="galerie"></ul>
         <button class="knopf mehr" id="mehr" type="button" hidden>Mehr anzeigen</button>
         <p class="leer" id="leer" hidden></p>

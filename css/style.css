@@ -62,8 +62,17 @@ section { padding-block: clamp(3rem, 7vw, 6rem); }
 .kopf { display: flex; flex-direction: column; padding: 1rem 1rem calc(var(--b) * 21); }
 .menue { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem; }
 .kopf-text { width: min(100%, 36rem); margin: clamp(1.2rem, 4vw, 2.5rem) auto 0; text-align: center; }
-.logo { display: block; width: min(100%, 28.5rem); height: auto; margin-inline: auto; image-rendering: pixelated; }
+.logo { display: block; width: 224px; height: auto; margin-inline: auto; image-rendering: pixelated; }
 .unterzeile { margin-top: 1.1rem; font: 400 clamp(1.1rem, .9rem + .9vw, 1.5rem)/1.45 var(--pixel); text-shadow: .125em .125em 0 #111; }
+
+.ganz { grid-column: 1 / -1; }
+.menue .menue-wappen { padding: 0; background: none; border: 0; box-shadow: none; }
+.menue-wappen img { display: block; width: 56px; height: 56px; margin-block: -6px; }
+
+.wochenkoenig { display: flex; align-items: center; gap: .7rem; width: fit-content; margin: 1rem auto 0; padding: .5rem .9rem .6rem; font: 400 1.05rem/1.4 var(--pixel); color: #35210f; text-align: left; text-decoration: none; background: #ffe9a0; border: 3px solid #35210f; box-shadow: inset 0 -4px 0 #e0b64a; }
+.wochenkoenig:hover { background: #fff3c4; }
+.wochenkoenig svg { flex: none; width: 2.2rem; }
+.wochenkoenig strong { font-weight: 400; color: #8a1c10; }
 
 .flieger { display: flex; align-items: center; justify-content: center; margin: 1.6rem auto 0; max-width: 100%; }
 .burgfunk {
@@ -106,11 +115,11 @@ section { padding-block: clamp(3rem, 7vw, 6rem); }
 .lied-mini { position: fixed; right: 1rem; bottom: 1rem; z-index: 4; }
 
 @media (min-width: 69rem) {
-  .kopf { min-height: max(100svh, 52rem); padding: 1rem 0 calc(var(--b) * 6); }
+  .kopf { min-height: max(100svh, 52rem); padding: 1rem 0 calc(var(--b) * 7); }
   .kopf-innen { width: min(100% - 4rem, 75rem); margin: 0 auto; display: grid; grid-template-columns: 33rem 1fr; gap: 3rem; }
   .menue { justify-content: flex-start; width: min(100% - 4rem, 75rem); margin-inline: auto; }
   .kopf-text { width: auto; margin: 2.2rem 0 0; text-align: left; }
-  .logo, .unterzeile { margin-inline: 0; }
+  .logo, .unterzeile, .wochenkoenig { margin-inline: 0; }
   .flieger { margin: 2.5rem 0 0; align-self: start; justify-content: flex-end; }
 }
 
@@ -120,12 +129,11 @@ section { padding-block: clamp(3rem, 7vw, 6rem); }
 .ueber p { margin-top: .7rem; max-width: 36rem; }
 @media (min-width: 44rem) { .ueber { grid-template-columns: 1fr 1fr; align-items: start; } }
 
-.ganz { grid-column: 1 / -1; }
 
 /* ---------- Kartoffeltube (eigene Seite) ---------- */
 .tube { height: 100dvh; display: flex; flex-direction: column; background: #141634; }
 .tube .menue { flex: none; width: auto; margin: 0; padding: .6rem; justify-content: flex-start; }
-.tube .menue a[aria-current] { background: #3f7a2c; box-shadow: inset 2px 2px 0 #82c465, inset -2px -4px 0 #28521b; }
+.menue a[aria-current] { background: #3f7a2c; box-shadow: inset 2px 2px 0 #82c465, inset -2px -4px 0 #28521b; }
 .tube iframe { flex: 1; width: 100%; min-height: 0; border: 0; border-top: 4px solid #000; background: #0f0f0f; }
 @media (min-width: 44rem) { .tube .extern { margin-left: auto; } }
 @media (max-width: 43.99rem) { .tube .menue { gap: .4rem; } .tube .menue a { font-size: .75rem; padding-inline: .7em; } }
@@ -207,10 +215,51 @@ section { padding-block: clamp(3rem, 7vw, 6rem); }
 .kanaele a { padding-block: .45rem; color: #2f2470; }
 .sendung { margin-top: .6rem; font-size: .95rem; line-height: 1.4; }
 
+/* ---------- Arbeiter in der Blockwelt (js/arbeiter.js) ---------- */
+.volk { position: absolute; inset: 0; }
+.wesen { --u: calc(var(--b) / 16); --dreh: 62deg; position: absolute; width: 0; height: 0; }
+.wesen.nach-links { --dreh: -62deg; }
+.wesen .figur { position: absolute; left: calc(var(--u) * -8); top: calc(var(--u) * -32); }
+.wesen .glied { animation: none; }
+.werkzeug { --kipp: 45deg; position: absolute; left: calc(50% - var(--u) * 1.5); top: calc(var(--u) * -2); width: calc(var(--u) * 14); height: calc(var(--u) * 14); background-size: 100% 100%; image-rendering: pixelated; transform-origin: calc(var(--u) * 1.5) calc(var(--u) * 12.5); transform: rotateY(-90deg) rotateZ(var(--kipp)) scale(var(--gross, 1)); }
+.angelt .werkzeug { --kipp: 75deg; --gross: 1.6; }
+.nach-links .arm-r .werkzeug, .wesen:not(.nach-links) .arm-l .werkzeug { display: none; }
+.wesen.hackt:not(.nach-links) .arm-r, .wesen.hackt.nach-links .arm-l { animation: hacken .9s linear infinite; }
+.wesen.erntet:not(.nach-links) .arm-r, .wesen.erntet.nach-links .arm-l { animation: harken 1.3s linear infinite; }
+.wesen.erntet .haupt { transform: rotateX(-18deg); }
+.wesen.angelt .arm-r { animation: angeln 5s ease-in-out infinite; }
+.wesen.angelt .haupt { animation: umsehen 7s ease-in-out infinite; }
+@keyframes hacken { 0%, 100% { transform: rotateX(135deg); } 40%, 50% { transform: rotateX(48deg); } }
+@keyframes harken { 0%, 100% { transform: rotateX(95deg); } 40%, 60% { transform: rotateX(18deg); } }
+@keyframes angeln { 0%, 80%, 100% { transform: rotateX(58deg); } 88% { transform: rotateX(63deg); } }
+.span { --weg: 1; position: absolute; left: calc(var(--b) * .8); top: calc(var(--b) * -1.2); width: calc(var(--u) * 2.5); height: calc(var(--u) * 2.5); opacity: 0; animation: span .9s linear infinite; }
+.nach-links .span { --weg: -1; left: calc(var(--b) * -.8); }
+.erntet .span { top: calc(var(--b) * -.2); animation-duration: 1.3s; }
+@keyframes span {
+  0%, 40% { opacity: 0; transform: none; }
+  42% { opacity: 1; }
+  100% { opacity: 0; transform: translate(calc(var(--b) * var(--weg) * (var(--n) * .28 - .8)), calc(var(--b) * (var(--n) * -.22 + .9))); }
+}
+.schnur { position: absolute; left: calc(var(--b) * 1.53); top: calc(var(--b) * -1.68); width: 1px; height: calc(var(--b) * 1.73); background: #e6e0eecc; }
+.schnur::after { content: ""; position: absolute; left: calc(var(--u) * -1.5); bottom: 0; width: calc(var(--u) * 3); height: calc(var(--u) * 3); background: linear-gradient(#d8281c 50%, #fff 0); }
+/* Namensschild über dem Kopf */
+.schildchen { position: absolute; left: 0; top: calc(var(--b) * -2.25); transform: translate(-50%, -100%); padding: .05rem .35rem .1rem; background: #0008; color: #fff; font: 400 clamp(.6rem, calc(var(--b) * .42), .8rem)/1.35 var(--pixel); white-space: nowrap; }
+.wesen.fliegt .figur { top: calc(var(--u) * -16); }
+.fluegel { position: absolute; top: calc(var(--u) * 8); left: calc(var(--u) * 8); width: calc(var(--u) * 11); height: calc(var(--u) * 22); background-size: 100% 100%; image-rendering: pixelated; transform-origin: 0 0; transform: translateZ(calc(var(--u) * -3)) rotateZ(-42deg); }
+.fluegel.links { transform: translateZ(calc(var(--u) * -3)) scaleX(-1) rotateZ(-42deg); }
+.getroffen { filter: sepia(1) saturate(7) hue-rotate(-45deg) brightness(.8); }
+.schweif, .rauch, .beute { position: absolute; opacity: 0; transform: translate(-50%, -50%); }
+.schweif { width: calc(var(--b) * .2); height: calc(var(--b) * .2); background: #ffe98a; box-shadow: 0 0 calc(var(--b) * .3) #ff9d2e; }
+.rauch { width: calc(var(--b) * .34); height: calc(var(--b) * .34); background: #e4e0ea; }
+.beute { width: calc(var(--b) * .8); height: calc(var(--b) * .8); background-size: 100% 100%; image-rendering: pixelated; }
+.todesmeldung { position: absolute; opacity: 0; transform: translateX(-50%); padding: .3rem .7rem .4rem; background: #000b; font: 400 clamp(.7rem, calc(var(--b) * .5), 1rem)/1.4 var(--pixel); white-space: nowrap; }
+.ruhe .span { animation-play-state: paused; }
+
 /* ---------- Schatzkammer ---------- */
 .filter { display: flex; flex-wrap: wrap; gap: 1rem 2.5rem; margin-top: 1.8rem; }
 .filtergruppe { display: flex; flex-wrap: wrap; gap: .5rem; }
 .anzahl { margin-inline: 2px; }
+.twitch-kanaele { display: flex; flex-wrap: wrap; gap: .2rem 1rem; width: fit-content; margin-top: 1rem; padding: .6rem 1rem; background: var(--tafel); border: 4px solid #000; }
 .galerie { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); gap: 1.5rem; margin-top: 1.3rem; }
 .schatz { display: flex; flex-direction: column; background: var(--tafel); border: 4px solid #000; box-shadow: inset 0 0 0 3px #454042, 0 6px 0 #0006; padding: 3px; }
 .schatz-bild { position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; padding: 0; border: 0; background: #0d0b0c; cursor: pointer; overflow: hidden; color: var(--matt); font: 400 1rem var(--pixel); }

@@ -40,7 +40,13 @@ function quader({ w, h, d, spiegeln }, [tu, tv], klasse) {
   }));
 }
 
-export function baueFigur(quelle, texturHoehe, { name, schmal = false }) {
+export function skinQuelle(m) {
+  const name = (m.minecraft ?? '').trim();
+  return m.skinDatei || (name && `https://minotar.net/skin/${encodeURIComponent(name)}`);
+}
+
+/** Nur der Körper, ohne Drehen und Beschriftung. */
+export function baueKoerper(quelle, texturHoehe, schmal = false) {
   const alt = texturHoehe === 32;
   const figur = el('div', { class: 'figur' }, ...koerperteile(schmal, alt).map((t) => {
     const glied = el('div', { class: `glied ${t.teil}` }, quader(t, t.uv, 'schicht'));
@@ -55,7 +61,11 @@ export function baueFigur(quelle, texturHoehe, { name, schmal = false }) {
   }));
   figur.style.setProperty('--skin', `url("${quelle}")`);
   figur.style.setProperty('--skin-h', alt ? 32 : 64);
+  return figur;
+}
 
+export function baueFigur(quelle, texturHoehe, { name, schmal = false }) {
+  const figur = baueKoerper(quelle, texturHoehe, schmal);
   const buehne = el('div', {
     class: 'figur-buehne', tabindex: 0, role: 'img',
     'aria-label': `3D-Skin von ${name}, mit den Pfeiltasten links und rechts drehbar`,
@@ -81,10 +91,10 @@ export function baueFigur(quelle, texturHoehe, { name, schmal = false }) {
 }
 
 /** Schalter für alle Figuren. Wer im System weniger Bewegung wünscht, startet mit stehenden Figuren. */
-export function richteBewegungEin(knopf, bereich) {
+export function richteBewegungEin(knopf, ...bereiche) {
   let ruht = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const zeige = () => {
-    bereich.classList.toggle('ruhe', ruht);
+    for (const b of bereiche) b.classList.toggle('ruhe', ruht);
     knopf.textContent = ruht ? 'Figuren bewegen' : 'Figuren anhalten';
   };
   knopf.addEventListener('click', () => { ruht = !ruht; zeige(); });

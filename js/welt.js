@@ -63,6 +63,7 @@ function baueTexturen() {
   });
   male('laub', (x, y) => (zufall(x, y, 13) < 0.2 ? '#17301a' : aus(['#2c5a24', '#376d2b', '#458335'], zufall(x, y, 14))));
   male('stamm', (x, y) => aus(['#4b3820', '#5a4428', '#6a5132'], zufall(x, y >> 2, 15)));
+  male('stirnholz', (x, y) => { const r = Math.hypot(x - 7.5, y - 7.5); return r > 8 ? null : r > 6.4 ? '#4b3820' : ['#b48a55', '#9b7443'][Math.floor(r / 1.6) % 2]; });
   male('bretter', (x, y) => (y % 4 === 3 || x === (y >> 2) % 2 * 8 ? '#6b4d2a' : aus(['#9b7443', '#a87f4c', '#b48a55'], zufall(x >> 2, y, 16))));
   male('ziegel', (x, y) => {
     const versatz = y < 8 ? 0 : 8;
@@ -97,6 +98,16 @@ function baueTexturen() {
     male(`${name}-tief`, erz(schiefer, farben));
   }
   male('knolle-erde', erz(erde, erze.knolle));
+
+  // Nur für die Minispiele
+  male('unterwelt', korn(['#4a1414', '#5c1c1a', '#6e2622', '#7e322a'], 21));
+  male('wiese', korn(['#4f8a33', '#57953a', '#5f9f40', '#69aa48'], 22));
+  male('weg', korn(['#a08048', '#ab8b52', '#b6965c', '#c2a269'], 23));
+}
+/** Alle Texturen als kleine Flächen, auch ohne die große Blockwelt nutzbar. */
+export function ladeTexturen() {
+  if (!textur.stein) baueTexturen();
+  return textur;
 }
 
 /* ---------- Welt ---------- */
@@ -147,6 +158,8 @@ function zeichne(buehne, canvas) {
   const flaeche = (farbe, x, y, b, h) => { g.fillStyle = farbe; g.fillRect(x, y, b, h); };
   const dunkler = (x, y, a) => flaeche(`rgba(8, 5, 14, ${a})`, x * T, y * T, T, T);
   const lichter = [];
+  const vorn = []; // steht vor der Burg
+  const liegenderStamm = (x, y) => vorn.push(['stirnholz', x, y]);
 
   // Himmel, Sterne und Hügel in der Ferne
   ['#141634', '#181b3e', '#1d2148', '#252853', '#30305e', '#3e3a67'].forEach((f, i, alle) => {
@@ -164,6 +177,11 @@ function zeichne(buehne, canvas) {
     }
   }
 
+  // Platz links neben dem Videofenster: Dort wächst der Baum, der gefällt wird.
+  const fenster = document.querySelector('.kopf-text').getBoundingClientRect();
+  const [fensterLinks, fensterRechts] = [fenster.left / block, fenster.right / block];
+  const baum = breit && fensterLinks >= 7 ? Math.max(3, Math.floor(fensterLinks / 2) - 1) : null;
+
   // Oberfläche: flach bei Burg und Acker, sonst hügelig
   const acker = burg - 13;
   const flach = (x) => x >= acker - 1 && x <= burgEnde + 1;
@@ -171,6 +189,8 @@ function zeichne(buehne, canvas) {
     const weg = x < acker ? acker - x : x - burgEnde;
     return flach(x) ? boden : boden - Math.min(Math.floor(weg / 2), Math.round(welle(x, 63, 5) * 4));
   });
+  if (baum) oberkante.fill(oberkante[baum], baum - 2, baum + 4);
+  else if (breit) oberkante.fill(boden, 0, acker);
 
   // Alles unter der Erde
   for (let x = 0; x < spalten; x++) {
@@ -196,16 +216,51 @@ function zeichne(buehne, canvas) {
 
   // Kartoffelacker und Bäume
   if (breit) for (let x = Math.max(0, acker); x < burg - 1; x++) setze(zufall(x, 1, 71) < 0.35 ? 'blumenkraut' : 'kraut', x, boden - 1);
-  for (let x = 2; x < spalten - 2; x += 5 + Math.floor(zufall(x, 2, 72) * 3)) {
-    if (flach(x - 2) || flach(x + 2)) continue;
+  const pflanzeBaum = (x, h) => {
     const fuss = oberkante[x];
-    const h = 4 + Math.floor(zufall(x, 3, 73) * 2);
     for (let i = 1; i <= h; i++) setze('stamm', x, fuss - i);
-    for (let dy = 0; dy < 4; dy++) {
-      const r = dy < 2 ? 1 : 2;
-      for (let dx = -r; dx <= r; dx++) if (r === 1 || Math.abs(dx) < 2 || zufall(x + dx, dy, 74) < 0.7) setze('laub', x + dx, fuss - h - 2 + dy);
+    // Runde, gleichmäßige Krone: Breite je Reihe von oben nach unten
+    [0, 1, 2, 2, 1].forEach((r, dy) => {
+      for (let dx = -r; dx <= r; dx++) {
+        const y = fuss - h - 2 + dy;
+        setze('laub', x + dx, y);
+        dunkler(x + dx, y, dy * 0.055 + (dx === r && r ? 0.12 : 0));
+        if (dy < 3 && (dy === 0 || Math.abs(dx) === r)) flaeche('#6ba33e', (x + dx) * T, y * T, T, 2);
+      }
+    });
+  };
+  if (baum) pflanzeBaum(baum, 6);
+  // Weitere Bäume nur dort, wo die ganze Krone zu sehen ist
+  for (let x = burgEnde + 4; x + 3 <= breite / block; x += 6) pflanzeBaum(x, 5 + Math.floor(zufall(x, 3, 73) * 2));
+  const holz = breit ? 2 : burg + 14;
+  if (!baum) for (const [dx, dy] of [[0, 1], [1, 1], [2, 1], [1, 2]]) liegenderStamm(holz + dx, boden - dy);
+  if (!breit) for (let x = burg; x < burg + 3; x++) { setze('acker', x, boden); vorn.push(['kraut', x, boden - 1]); }
+
+  /* Arbeitsplätze für js/arbeiter.js */
+  const raum = (x0, x1, y0, y1) => {
+    for (let x = x0 - 1; x <= x1 + 1; x++) for (let y = y0 - 1; y <= y1 + 1; y++) {
+      setze('schiefer', x, y);
+      if (x >= x0 && x <= x1 && y >= y0 && y <= y1) dunkler(x, y, 0.72);
     }
-  }
+  };
+  const fackel = (x, y) => { setze('fackel', x, y); lichter.push([x, y, 5, '255, 170, 70']); };
+
+  // Mine zwischen Hofstaat und Schatzkammer
+  const mineOben = Math.ceil((document.getElementById('bewegung').getBoundingClientRect().bottom - oben) / block + 0.3);
+  const mineUnten = Math.floor((document.getElementById('schatz-titel').getBoundingClientRect().top - oben) / block - 0.3);
+  const mineHoch = Math.min(3, Math.max(2, mineUnten - mineOben));
+  const mineX = Math.round((breite / block) * 0.7);
+  raum(mineX - 6, mineX, mineOben, mineOben + mineHoch - 1);
+  fackel(mineX - 5, mineOben + mineHoch - 2);
+  for (const [name, dx, dy] of [['diamant-tief', 1, 2], ['diamant-tief', 1, 1], ['diamant-tief', 2, 2], ['diamant-tief', 2, 3], ['gold-tief', -3, 0]]) setze(name, mineX + dx, mineOben + mineHoch - dy);
+
+  // Lavasee ganz unten
+  const seeX = Math.max(1, Math.round((breite / block) * 0.45) - 3);
+  const seeY = reihen - 4;
+  raum(seeX, seeX + 10, seeY - 3, seeY - 1);
+  for (let x = seeX + 5; x <= seeX + 10; x++) for (const y of [seeY, seeY + 1]) setze('lava', x, y);
+  lichter.push([seeX + 7, seeY, 6, '255, 110, 20'], [seeX + 9, seeY, 6, '255, 110, 20']);
+  fackel(seeX + 1, seeY - 2);
 
   // Burg: ein Turm je Mitglied
   for (let x = burg; x < burgEnde; x++) {
@@ -232,6 +287,8 @@ function zeichne(buehne, canvas) {
   for (let y = 1; y <= 3; y++) setze('gitter', burg + 9, boden - y);
   for (const x of [burg + 8, burg + 10]) { setze('fackel', x, boden - 3); lichter.push([x, boden - 3, 4, '255, 170, 70']); }
 
+  for (const v of vorn) setze(...v);
+
   // Es wird nach unten dunkler, Fackeln und Lava leuchten.
   const nacht = g.createLinearGradient(0, boden * T, 0, canvas.height);
   nacht.addColorStop(0, 'rgba(8, 5, 14, 0)');
@@ -247,17 +304,26 @@ function zeichne(buehne, canvas) {
     g.fillStyle = schein;
     g.fillRect(mx - r * T, my - r * T, 2 * r * T, 2 * r * T);
   }
+
+  return {
+    boden, burg, weite: breite / block, himmel: breit ? 19 : 16,
+    holz: baum ? { x: baum + 1.95, y: oberkante[baum], links: true } : breit ? { x: 5.9, y: oberkante[5], links: true } : { x: holz - 0.6, y: boden },
+    acker: breit ? { x: burg - 1.4, y: boden, links: true } : { x: burg + 3.9, y: boden, links: true },
+    mine: { x: mineX + 0.05, y: mineOben + mineHoch },
+    lava: { x: seeX + 4.2, y: seeY },
+  };
 }
 
 let plane = () => {};
 
-export function baueWelt() {
+/** gemalt bekommt nach jedem Zeichnen die Arbeitsplätze. */
+export function baueWelt(gemalt) {
   const buehne = document.getElementById('welt');
   const canvas = document.createElement('canvas');
   baueTexturen();
-  buehne.replaceChildren(canvas);
+  buehne.prepend(canvas);
   let geplant = 0;
-  plane = () => { geplant ||= requestAnimationFrame(() => { geplant = 0; zeichne(buehne, canvas); }); };
+  plane = () => { geplant ||= requestAnimationFrame(() => { geplant = 0; gemalt(zeichne(buehne, canvas)); }); };
   new ResizeObserver(plane).observe(buehne);
 }
 

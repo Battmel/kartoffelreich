@@ -2,8 +2,10 @@ import { ladeJson, richteBuehneEin } from './hilfen.js';
 import { baueHofstaat, zeigeStatus } from './hofstaat.js';
 import { werteAus, vorschauStatus, frageTwitch, verbinde } from './status.js';
 import { baueWelt } from './welt.js';
+import { baueArbeiter3D, stelleAuf } from './arbeiter.js';
 import { richteMusikEin } from './musik.js';
 import { baueGalerie, galerieFehler } from './galerie.js';
+import { holeKoenig } from './bestenliste.js';
 
 const STATUS_ALLE_MS = 60 * 1000;
 const vorschau = new URLSearchParams(location.search).get('vorschau') === 'live';
@@ -14,10 +16,19 @@ async function aktualisiereStatus(mitglieder) {
   zeigeStatus(verbinde(werteAus(roh, mitglieder), direkt), mitglieder);
 }
 
+/** Bester Minispieler der Woche, sobald die Bestenliste eingerichtet ist. */
+async function zeigeWochenkoenig() {
+  const [k] = (await holeKoenig().catch(() => null)) ?? [];
+  if (!k) return;
+  document.getElementById('wochenkoenig-name').textContent = k.name;
+  document.getElementById('wochenkoenig').hidden = false;
+}
+
 async function start() {
-  baueWelt();
+  baueWelt(stelleAuf);
   richteBuehneEin();
   richteMusikEin();
+  zeigeWochenkoenig();
   const [mitglieder, medien, automatisch] = await Promise.all([
     ladeJson('data/members.json'),
     ladeJson('data/media.json').catch((fehler) => { console.error(fehler); return null; }),
@@ -25,6 +36,7 @@ async function start() {
   ]);
 
   baueHofstaat(mitglieder);
+  baueArbeiter3D(mitglieder);
   if (Array.isArray(medien)) baueGalerie([...medien, ...(Array.isArray(automatisch) ? automatisch : [])], mitglieder);
   else galerieFehler();
 

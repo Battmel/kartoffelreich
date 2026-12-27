@@ -116,13 +116,16 @@ def tiktok(mitglied, konto):
 
 
 def twitch(mitglied, nutzer_id, kopf):
+    """Beliebte Clips der letzten 90 Tage, aufgefüllt mit den beliebtesten aller Zeiten."""
     jetzt = datetime.now(timezone.utc)
     form = "%Y-%m-%dT%H:%M:%SZ"
-    # Twitch sortiert nach Aufrufen, die beliebtesten zuerst.
-    frage = urllib.parse.urlencode({
-        "broadcaster_id": nutzer_id, "first": PRO_QUELLE,
-        "started_at": (jetzt - timedelta(days=TWITCH_TAGE)).strftime(form), "ended_at": jetzt.strftime(form),
-    })
+    grund = {"broadcaster_id": nutzer_id, "first": PRO_QUELLE}
+    zeitraum = {"started_at": (jetzt - timedelta(days=TWITCH_TAGE)).strftime(form), "ended_at": jetzt.strftime(form)}
+    clips = {}
+    for frage in ({**grund, **zeitraum}, grund):
+        if len(clips) < PRO_QUELLE:
+            for c in anfrage(f"https://api.twitch.tv/helix/clips?{urllib.parse.urlencode(frage)}", kopf=kopf)["data"]:
+                clips.setdefault(c["id"], c)
     return [{
         "typ": "clip",
         "titel": c["title"],
@@ -131,7 +134,7 @@ def twitch(mitglied, nutzer_id, kopf):
         "src": f"https://clips.twitch.tv/{c['id']}",
         "vorschau": c["thumbnail_url"],
         "quelle": f"twitch:{mitglied}",
-    } for c in anfrage(f"https://api.twitch.tv/helix/clips?{frage}", kopf=kopf)["data"]]
+    } for c in list(clips.values())[:PRO_QUELLE]]
 
 
 def uploads(mitglieder, alt):
@@ -192,6 +195,9 @@ def main():
             print(f"::warning::Twitch-Anmeldung fehlgeschlagen: {fehler}")
         for m in mitglieder:
             aufgaben.append((f"twitch:{m['id']}", lambda i=m["id"], n=m["twitch"].lower(): twitch(i, ids[n], kopf)))
+    else:  # ohne Zugang bleiben die vorhandenen Twitch-Clips stehen
+        print("::notice::Twitch-Secrets fehlen, Twitch-Clips bleiben unverändert.")
+        aufgaben.append(("twitch", lambda: [e for e in alt if e.get("quelle", "").startswith("twitch:")]))
 
     def fuehre_aus(aufgabe):
         """Klappt ein Abruf nicht, bleiben die bisherigen Einträge dieser Quelle stehen."""

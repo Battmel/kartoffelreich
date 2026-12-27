@@ -68,10 +68,10 @@ Zwischen zwei Einträgen steht ein Komma, nach dem letzten keins.
 
 ### Automatische Clips
 
-Der Workflow „Automatik“ füllt die Schatzkammer etwa alle 30 Minuten (`data/auto-media.json`, nicht von Hand ändern):
+Der Workflow „Automatik“ füllt die Schatzkammer mehrmals am Tag (geplant alle 30 Minuten, GitHub lässt aber viele Läufe aus) (`data/auto-media.json`, nicht von Hand ändern):
 
 - **YouTube:** Trage in `data/members.json` bei `youtube` die Kanal-ID ein, zum Beispiel `"youtube": "UC_x5XG1OV2P6uZZ5FSM9Ttw"`. Der Name mit `@` reicht nicht. Du findest die ID auf der Kanalseite in der Beschreibung unter **Kanal teilen > Kanal-ID kopieren**. Geholt werden die 15 neuesten Videos je Kanal. Ein Schlüssel ist nicht nötig.
-- **Twitch:** Läuft automatisch, sobald Schritt 4 erledigt ist. Geholt werden je Kanal die 15 beliebtesten Clips der letzten 90 Tage.
+- **Twitch:** Läuft automatisch, sobald Schritt 4 erledigt ist. Geholt werden je Kanal die 15 beliebtesten Clips der letzten 90 Tage, bei weniger Clips auch ältere.
 - **TikTok:** Trage bei `tiktok` den Kontonamen ohne `@` ein. Geholt werden die Videos, die TikTok in der öffentlichen Profil-Einbettung zeigt, meist 13. Das ist keine zugesicherte Schnittstelle: Sperrt TikTok den Abruf, bleiben die alten Videos stehen, und ohne Videos erscheint stattdessen eine Karte mit dem Profil.
 
 ## 4. Live-Status und Twitch-Clips
@@ -99,6 +99,32 @@ Das Secret gehört **niemals** in eine Datei im Repo. Ist es doch einmal öffent
 - Ist `main` durch Regeln geschützt, darf der Workflow nicht committen. Erlaube es ihm in den Regeln oder verzichte auf den Schutz.
 - Mit `?vorschau=live` am Ende der Adresse siehst du, wie die Seite aussieht, wenn jemand live ist. Dieser Stand ist erfunden.
 
+## 5. Rangliste und Bewertungen
+
+Die sieben Spiele liegen in `js/spiele/` und laufen ohne Einrichtung. Eigene Rekorde stehen nur im Browser.
+
+Damit alle dieselbe Rangliste sehen und Besucher die Webseite bewerten können, braucht ihr eine kostenlose Datenbank bei Supabase. Ohne sie gilt die Rangliste nur auf dem eigenen Gerät, und Bewertungen sind gesperrt.
+
+1. Auf https://supabase.com ein Konto anlegen und auf **New project** klicken. Region: Frankfurt.
+2. Links **SQL Editor** öffnen, den ganzen Inhalt von `datenbank/bestenliste.sql` einfügen, **Run** klicken.
+3. In den Projekteinstellungen die **Project URL** (`https://….supabase.co`) und unter **API Keys** den **Publishable key** kopieren.
+4. Beides in `data/bestenliste.json` eintragen und hochladen:
+
+```json
+{
+  "url": "https://DEIN-PROJEKT.supabase.co",
+  "schluessel": "sb_publishable_…"
+}
+```
+
+Der Publishable key darf öffentlich sein. Den **Secret key** (oder `service_role`) niemals eintragen.
+
+- Kartoffelkönig der Woche: Platz 1 bringt je Spiel 10 Kronpunkte, Platz 2 bringt 9 und so weiter. Die meisten Kronpunkte gewinnen. Neue Woche ab Montag, 0 Uhr.
+- Einen Eintrag löschen: im SQL Editor `delete from kor_punkte where lower(name) = lower('Spitzname');`
+- Eine Bewertung löschen: `delete from kor_bewertungen where lower(name) = lower('Spitzname');`
+- Der Server fängt unmögliche Punktzahlen ab. Geschickt gefälschte, aber mögliche Punkte erkennt er nicht.
+- Kostenlose Supabase-Projekte pausieren, wenn etwa eine Woche niemand kommt. Dann dort auf **Restore** klicken.
+
 ## Lokal ansehen
 
 Ein Doppelklick auf `index.html` genügt nicht, weil Browser dann keine JSON-Dateien laden. Starte stattdessen in diesem Ordner:
@@ -116,9 +142,17 @@ Daten prüfen: `py -3 scripts/pruefe_daten.py`
 ```
 index.html                     Seite
 kartoffeltube.html             bettet battmel.github.io/kartoffeltube ein
+minispiele.html                Übersicht und Spiele
+bewertung.html                 Bewertungen der Webseite
 css/style.css                  Gestaltung
+css/spiele.css                 Gestaltung der Minispiele
 js/                            Hofstaat, Live-Status, Galerie
 js/welt.js                     zeichnet die Blockwelt im Hintergrund
+js/spiele/                     je Spiel eine Datei, rahmen.js, bilder.js und figuren.js für alle
+js/bestenliste.js              Verbindung zur Bestenliste
+data/bestenliste.json          Adresse und öffentlicher Schlüssel der Datenbank
+datenbank/bestenliste.sql      richtet die Datenbank ein
+assets/img/wappen.png          euer Logo
 assets/schrift/                eigene Pixelschrift
 data/members.json              die fünf Mitglieder
 data/media.json                Bilder und Clips
@@ -126,7 +160,7 @@ data/auto-media.json           automatisch geholte Clips
 data/live-status.json          wird automatisch geschrieben
 assets/uploads/                eure Bilder und MP4s
 assets/auto/                   Vorschaubilder der TikToks, automatisch
-assets/skins/                  Ersatzfiguren
+assets/skins/                  Ersatzfiguren, dazu kartoffel-laeufer.png für den Kartoffel-Runner
 assets/musik/                  das Musikvideo im Seitenkopf (Titel und Datei stehen in index.html, höchstens 25 MB)
 scripts/twitch_status.py       fragt Twitch ab
 scripts/clips_holen.py         holt YouTube, TikTok, Uploads und Twitch-Clips
@@ -137,4 +171,4 @@ scripts/pruefe_daten.py        prüft die JSON-Dateien
 
 ## Datenschutz
 
-Beim Öffnen lädt die Seite Skins von minotar.net, sobald Minecraft-Namen eingetragen sind. Für den Live-Status fragt sie Twitch. Diese Dienste sehen dabei die IP-Adresse der Besucher. Mit automatischen Clips lädt sie außerdem Vorschaubilder von YouTube und Twitch. Die Player von Twitch, YouTube und TikTok werden erst geladen, wenn jemand auf „Hier ansehen“ oder einen Clip klickt. Ob ihr ein Impressum und eine Datenschutzerklärung braucht, müsst ihr selbst klären, beides ist nicht enthalten.
+Beim Öffnen lädt die Seite Skins von minotar.net, sobald Minecraft-Namen eingetragen sind. Für den Live-Status fragt sie Twitch. Diese Dienste sehen dabei die IP-Adresse der Besucher. Mit automatischen Clips lädt sie außerdem Vorschaubilder von YouTube und Twitch. Die Player von Twitch, YouTube und TikTok werden erst geladen, wenn jemand auf „Hier ansehen“ oder einen Clip klickt. Mit eingerichteter Bestenliste gehen Spitzname, Punkte und Bewertungen an Supabase; gegen Missbrauch speichert die Datenbank einen Prüfwert der IP-Adresse, der nach einem Tag bei der nächsten Anfrage gelöscht wird. Ob ihr ein Impressum und eine Datenschutzerklärung braucht, müsst ihr selbst klären, beides ist nicht enthalten.

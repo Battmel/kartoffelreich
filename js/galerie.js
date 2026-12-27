@@ -4,7 +4,7 @@ import { stelleLautstaerkeEin } from './musik.js';
 import { deuteClip, istErlaubt } from './medien.js';
 
 const REIHENFOLGE = ['zomecrash', 'battmel', 'pat', 'jenny', 'kim'];
-const TYPEN = [['alle', 'Alles'], ['bild', 'Bilder'], ['clip', 'Clips']];
+const TYPEN = [['alle', 'Alles'], ['bild', 'Bilder'], ['clip', 'Clips'], ['twitch', 'Twitch'], ['youtube', 'YouTube'], ['tiktok', 'TikTok']];
 const HERKUNFT = { twitch: 'Twitch-Clip', youtube: 'YouTube-Video', tiktok: 'TikTok-Video', tiktokprofil: 'TikTok-Profil', video: 'Video', link: 'Externer Clip' };
 const PORTION = 24; // so viele Karten auf einmal
 const wahl = { mitglied: 'alle', typ: 'alle' };
@@ -82,14 +82,18 @@ export function baueGalerie(roh, mitglieder) {
   const mehr = document.getElementById('mehr');
   let grenze = PORTION;
   const zeichne = () => {
-    const treffer = eintraege.filter((e) => (wahl.typ === 'alle' || e.typ === wahl.typ)
+    const treffer = eintraege.filter((e) => (wahl.typ === 'alle' || e.typ === wahl.typ || e.clip?.art.startsWith(wahl.typ))
       && (wahl.mitglied === 'alle' || e.mitglied.includes(wahl.mitglied)));
     document.getElementById('galerie').replaceChildren(...treffer.slice(0, grenze).map((e) => karte(e, namen)));
     mehr.hidden = treffer.length <= grenze;
     document.getElementById('anzahl').textContent = treffer.length === 1 ? '1 Fundstück' : `${treffer.length} Fundstücke`;
     const leer = document.getElementById('leer');
     leer.hidden = treffer.length > 0;
-    const was = { alle: 'Beiträge', bild: 'Bilder', clip: 'Clips' }[wahl.typ];
+    const was = { alle: 'Beiträge', bild: 'Bilder', clip: 'Clips', twitch: 'Twitch-Clips', youtube: 'YouTube-Videos', tiktok: 'TikToks' }[wahl.typ];
+    const kanaele = document.getElementById('twitch-kanaele');
+    kanaele.hidden = wahl.typ !== 'twitch';
+    kanaele.replaceChildren('Alle Clips direkt auf Twitch:', ...sortiert.filter((m) => wahl.mitglied === 'alle' || m.id === wahl.mitglied).map((m) =>
+      el('a', { href: `https://www.twitch.tv/${encodeURIComponent(m.twitch)}/clips?range=all`, target: '_blank', rel: 'noopener' }, m.name)));
     leer.textContent = `Noch keine ${was}${wahl.mitglied === 'alle' ? '' : ` mit ${namen.get(wahl.mitglied)}`}.`;
   };
 

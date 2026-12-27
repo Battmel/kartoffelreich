@@ -1,0 +1,118 @@
+/* Minispiele: Übersicht und gemeinsamer Rahmen. Grundlagen kommen aus style.css. */
+body.spiele {
+  --himmel: 16rem; /* Höhe bis zur Graskante */
+  min-height: 100dvh; display: flex; flex-direction: column; image-rendering: pixelated;
+  background: var(--gras, none) 0 var(--himmel) / 32px 32px repeat-x, linear-gradient(#141634, #30305e) 0 0 / 100% var(--himmel) no-repeat, linear-gradient(#0002, #000a), var(--erde, none) 0 var(--himmel) / 32px 32px, #6b4a30;
+}
+.spiele .menue { padding: 1rem 1rem 0; }
+.spiele main { flex: 1; padding-block: 1.5rem 3rem; }
+.spiele section { padding: 0; }
+.spiele h1 { font: 400 clamp(1.7rem, 1rem + 3vw, 2.8rem)/1.25 var(--pixel); }
+.vorspann { margin-top: 1rem; font: 400 1.1rem/1.5 var(--pixel); text-shadow: .125em .125em 0 #111; }
+.kacheln { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: 1.4rem; margin-top: 1.4rem; }
+.spielkachel { display: flex; flex-direction: column; gap: .35rem; height: 100%; padding: .7rem .7rem 1rem; color: var(--tinte); background: var(--grau); border: 4px solid #000; box-shadow: inset 4px 4px 0 #fff, inset -4px -4px 0 #6b6b6b, 0 6px 0 #0006; text-decoration: none; }
+.spielkachel:hover { background: #dcd9b8; }
+.spielkachel canvas { width: 100%; height: auto; border: 3px solid; border-color: #373737 #fff #fff #373737; }
+.spielkachel strong { margin-top: .3rem; font: 400 1.2rem/1.3 var(--pixel); color: #262626; }
+.spielkachel em { margin-top: auto; padding-top: .3rem; font: 400 .95rem var(--pixel); color: #6b4a10; }
+
+/* Spielansicht. Mit Leiste (Laden, Bauknöpfe) bleibt unten Platz dafür. */
+.spielkopf { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem; }
+.stand { display: flex; flex-wrap: wrap; justify-content: center; gap: .2rem 1.4rem; font: 400 1.05rem/1.4 var(--pixel); text-shadow: .125em .125em 0 #111; }
+.stand b { font-weight: 400; color: var(--gold); }
+.spielfeld { --frei: 11.5rem; position: relative; width: min(100%, 66rem, (100dvh - var(--frei)) * var(--verhaeltnis, 1.667)); min-width: min(100%, 17rem); margin: .7rem auto 0; border: 4px solid #000; box-shadow: 0 6px 0 #0006; background: #141634; }
+.mit-leiste .spielfeld { --frei: 17rem; }
+.spielfeld canvas { display: block; width: 100%; height: auto; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+#spiel .laeuft canvas { cursor: pointer; }
+.schirm { position: absolute; inset: 0; display: grid; place-items: center; padding: .5rem; overflow: auto; background: #0b080da0; }
+.schirm .tafel { width: min(100%, 31rem); padding: 1rem 1.1rem 1.2rem; text-align: center; }
+.schirm h2 { font-size: clamp(1.2rem, 1rem + 1vw, 1.7rem); }
+.schirm p { margin-top: .5rem; font-size: 1rem; line-height: 1.42; }
+.schirm .ergebnis { font: 400 1.6rem/1.2 var(--pixel); color: var(--gold); }
+.schirm .haupt-knopf { margin-top: .9rem; font-size: 1.1rem; background: #3f7a2c; box-shadow: inset 2px 2px 0 #82c465, inset -2px -4px 0 #28521b; }
+.schirm .haupt-knopf:hover { background: #4e9437; }
+.spiele .knopf:disabled { opacity: .5; cursor: default; }
+.eintragen form { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; margin-top: .8rem; }
+.eintragen input { width: 11rem; padding: .5rem .7rem; font: 400 1rem var(--pixel); color: #fff; background: #000; border: 2px solid #a0a0a0; border-radius: 0; }
+
+.leiste { margin-top: .9rem; }
+.leiste .taten { justify-content: center; }
+.hinweis-zeile { font: 400 1rem/1.4 var(--pixel); text-align: center; text-shadow: .125em .125em 0 #111; }
+.leiste .taten small { font-size: 1em; }
+.leiste .nacht-knopf { background: #353f8e; box-shadow: inset 2px 2px 0 #7f8be0, inset -2px -4px 0 #222a63; }
+.laden { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); gap: .6rem; }
+.kauf { display: grid; grid-template-columns: 1fr auto; gap: .1rem .8rem; padding: .6rem .8rem .7rem; text-align: left; font: 500 .95rem/1.4 var(--text); color: var(--tinte); background: var(--grau); border: 3px solid #000; border-radius: 0; box-shadow: inset 3px 3px 0 #fff, inset -3px -3px 0 #6b6b6b; cursor: pointer; }
+.kauf:hover { background: #dcd9b8; }
+.kauf[aria-disabled="true"] { background: #8f8f8f; box-shadow: inset 3px 3px 0 #b5b5b5, inset -3px -3px 0 #5c5c5c; cursor: default; }
+.kauf[aria-disabled="true"] * { color: #1e1e1e; }
+.kauf strong { font: 400 1rem/1.4 var(--pixel); }
+.kauf b { font-weight: 400; color: #6b4a10; }
+.kauf .kosten { white-space: nowrap; font: 400 .9rem/1.5 var(--pixel); }
+.kauf small { grid-column: 1 / -1; font-size: .88rem; }
+.leiste details { margin-top: .8rem; padding: .7rem 1rem .8rem; }
+.leiste summary { font: 400 1rem/1.4 var(--pixel); cursor: pointer; }
+.erfolge { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: .3rem 1.2rem; margin-top: .6rem; color: #a39d97; }
+.erfolge .hat { color: var(--gold); }
+
+/* Bestenliste */
+.bestenliste { margin-top: 2.5rem; }
+.bestenliste .filtergruppe { margin-top: 1rem; }
+.liste { max-width: 34rem; margin-top: 1.2rem; }
+.liste li { display: flex; gap: .8rem; padding: .35rem .2rem; border-bottom: 2px solid #454042; font: 400 1.05rem/1.4 var(--pixel); }
+.liste b { width: 2rem; font-weight: 400; color: var(--matt); }
+.liste em { margin-left: auto; font-style: normal; color: var(--gold); }
+.liste li:first-child span::before { content: ""; display: inline-block; width: 1.3em; height: .7em; margin-right: .4em; background: conic-gradient(from 0deg, var(--gold) 0 100%); clip-path: polygon(0 0, 20% 50%, 35% 50%, 50% 0, 65% 50%, 80% 50%, 100% 0, 100% 100%, 0 100%); }
+
+.spiele .fuss { padding-block: 0 1.5rem; }
+@media (max-width: 43.99rem) {
+  .spiele .menue { gap: .4rem; padding-top: .6rem; }
+  .spiele .menue a { font-size: .75rem; padding-inline: .7em; }
+  .spiele main { padding-top: 1rem; }
+  body.spiele { --himmel: 19rem; }
+  .spielkopf .knopf { font-size: .8rem; }
+  .stand { order: 3; width: 100%; font-size: .95rem; }
+  .spielfeld, .mit-leiste .spielfeld { --frei: 8rem; }
+  .schirm p { font-size: .95rem; }
+  /* Beim Spielen zählt jeder Pixel: Menü weg, zurück geht es über Alle Spiele. */
+  body:has(#spiel:not([hidden])) .menue { display: none; }
+  #spiel[data-spiel='turm'] .spielfeld { --frei: 17.5rem; }
+  #spiel[data-spiel='turm'] .leiste { margin-top: .5rem; }
+  .leiste .taten { gap: .4rem; margin-top: .4rem; }
+  .leiste .taten small { display: none; }
+}
+
+/* Bewertungen */
+.bewertung { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); align-items: start; gap: 1.4rem; margin-top: 1.4rem; }
+.bewertung .tafel { padding: 1.4rem 1.6rem 1.6rem; }
+.bewertung h2, .bestenliste h2 { font-size: clamp(1.3rem, 1.1rem + 1vw, 1.8rem); }
+.bewertung p { margin-top: .7rem; }
+.bewertung a { color: var(--gold); }
+.bewertung label, .bewertung legend { display: block; margin-top: 1rem; font: 400 1rem/1.4 var(--pixel); }
+.bewertung fieldset { margin: 0; padding: 0; border: 0; }
+.bewertung input[type=text], .bewertung textarea { display: block; width: 100%; margin-top: .3rem; padding: .6rem .7rem; font: 500 1rem/1.45 var(--text); color: #fff; background: #000; border: 2px solid #a0a0a0; border-radius: 0; resize: vertical; }
+.bewertung .klein { color: var(--matt); font-size: .9rem; }
+.bewertung .haupt-knopf { margin-top: 1rem; background: #3f7a2c; box-shadow: inset 2px 2px 0 #82c465, inset -2px -4px 0 #28521b; }
+.stern { width: 1.2rem; fill: #57504c; }
+.stern.voll { fill: var(--gold); }
+.sterne { display: inline-flex; gap: .15rem; }
+.sterne-wahl div { display: flex; gap: .3rem; margin-top: .3rem; }
+.sterne-wahl label { position: relative; margin: 0; padding: .25rem; cursor: pointer; }
+.sterne-wahl input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.sterne-wahl .stern { display: block; width: 2.4rem; fill: #57504c; pointer-events: none; }
+.sterne-wahl label:has(input:checked) .stern, .sterne-wahl label:has(~ label input:checked) .stern { fill: var(--gold); }
+.sterne-wahl label:hover .stern { fill: #fff0a8; }
+.sterne-wahl label:has(input:focus-visible) { outline: 3px solid #fff; }
+.note { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .8rem; }
+.note strong { font: 400 2.2rem/1 var(--pixel); color: var(--gold); }
+.verteilung { margin-top: .8rem; }
+.verteilung li { display: grid; grid-template-columns: 1rem 1fr 2rem; align-items: center; gap: .6rem; font: 400 .95rem/1.5 var(--pixel); }
+.verteilung meter { width: 100%; height: .8rem; appearance: none; background: #000; border: 0; }
+.verteilung meter::-webkit-meter-bar { height: .8rem; background: #000; border: 1px solid #57504c; border-radius: 0; }
+.verteilung meter::-webkit-meter-optimum-value { background: var(--gold); border-radius: 0; }
+.verteilung meter::-moz-meter-bar { background: var(--gold); }
+.stimmen li { margin-top: 1rem; padding-top: .3rem; border-top: 2px solid #454042; overflow-wrap: anywhere; }
+.wer { display: flex; flex-wrap: wrap; align-items: center; gap: .2rem .7rem; }
+.wer strong { font: 400 1.05rem/1.4 var(--pixel); }
+.wer .stern { width: .95rem; }
+.wer > span:last-child { color: var(--matt); font-size: .88rem; }
+.eintragen strong { width: 100%; font: 400 1rem/1.3 var(--pixel); }

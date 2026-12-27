@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bewertungen | Das Kartoffelreich</title>
+  <meta name="description" content="Wie gefällt dir die Webseite vom Kartoffelreich? Gib Sterne und schreib uns einen Satz dazu.">
+  <meta name="theme-color" content="#141634">
+  <meta property="og:title" content="Bewertungen | Das Kartoffelreich">
+  <meta property="og:image" content="https://battmel.github.io/kartoffelreich/assets/img/wappen.png">
+  <link rel="icon" href="assets/img/wappen.png" type="image/png">
+  <!-- Nach Änderungen an css/ oder js/ hier überall ?v= erhöhen, sonst zeigen Browser noch alte Dateien. -->
+  <link rel="stylesheet" href="css/style.css?v=11">
+  <link rel="stylesheet" href="css/spiele.css?v=11">
+  <script type="importmap">
+  { "imports": {
+    "./js/hilfen.js": "./js/hilfen.js?v=11",
+    "./js/welt.js": "./js/welt.js?v=11",
+    "./js/bestenliste.js": "./js/bestenliste.js?v=11"
+  } }
+  </script>
+  <script type="module" src="js/bewertung.js?v=11"></script>
+</head>
+<body class="spiele">
+  <nav class="menue" aria-label="Hauptmenü">
+    <a class="menue-wappen" href="./"><img src="assets/img/wappen.png" alt="Das Kartoffelreich" width="112" height="112"></a>
+    <a href="./">Startseite</a>
+    <a href="./#hofstaat">Hofstaat</a>
+    <a href="./#schatzkammer">Schatzkammer</a>
+    <a href="minispiele.html">Minispiele</a>
+    <a href="kartoffeltube.html">Kartoffeltube</a>
+    <a href="bewertung.html" aria-current="page">Bewertungen</a>
+  </nav>
+  <main class="breite">
+    <h1 class="schild">Bewertungen</h1>
+    <p class="vorspann">Wie gefällt dir unsere Webseite?</p>
+    <div class="bewertung">
+      <form class="tafel" id="formular">
+        <h2>Deine Bewertung</h2>
+        <fieldset class="sterne-wahl">
+          <legend>Sterne</legend>
+          <div id="sterne-wahl"></div>
+        </fieldset>
+        <label for="name">Dein Name</label>
+        <input id="name" type="text" minlength="2" maxlength="16" required autocomplete="off" placeholder="Spitzname">
+        <label for="text">Was willst du uns sagen? (freiwillig)</label>
+        <textarea id="text" maxlength="300" rows="4"></textarea>
+        <p class="klein">Name und Text kann danach jeder hier lesen. Schreib nichts Privates.</p>
+        <button class="knopf haupt-knopf" id="absenden" type="submit">Bewertung abschicken</button>
+        <p id="meldung" role="status"></p>
+      </form>
+      <section class="tafel" aria-labelledby="stimmen-titel">
+        <h2 id="stimmen-titel">Stimmen aus dem Volk</h2>
+        <div id="schnitt"></div>
+        <ul class="stimmen" id="stimmen"></ul>
+        <p id="stimmen-hinweis" role="status"></p>
+      </section>
+    </div>
+    <noscript><p class="tafel">Zum Bewerten muss JavaScript an sein.</p></noscript>
+  </main>
+  <footer class="fuss">
+    <div class="breite">
+      <p>Das Kartoffelreich (KOR) ist eine Spielergruppe. Dies ist keine offizielle Seite von Adventure Craft, Mojang, Microsoft oder Twitch.</p>
+    </div>
+  </footer>
+</body>
+</html>
