@@ -9,6 +9,8 @@ const HERKUNFT = { twitch: 'Twitch-Clip', youtube: 'YouTube-Video', tiktok: 'Tik
 const PORTION = 24; // so viele Karten auf einmal
 const wahl = { mitglied: 'alle', typ: 'alle' };
 
+/** "etwa" ist ein ungefähres Datum: nur zum Sortieren, es wird nicht angezeigt. */
+const zeitpunkt = (e) => String(e.datum || e.etwa || '');
 const alsListe = (wert) => (Array.isArray(wert) ? wert : [wert]).filter(Boolean);
 
 /** Nimmt nur Einträge, die sich sicher anzeigen lassen; der Rest wird in der Konsole gemeldet. */
@@ -22,7 +24,7 @@ function pruefe(eintraege) {
     if (gesehen.has(schluessel)) return [];
     gesehen.add(schluessel);
     return [{ ...e, clip, mitglied: alsListe(e.mitglied) }];
-  }).sort((a, b) => Boolean(b.oben) - Boolean(a.oben) || String(b.datum ?? '').localeCompare(String(a.datum ?? '')));
+  }).sort((a, b) => Boolean(b.oben) - Boolean(a.oben) || zeitpunkt(b).localeCompare(zeitpunkt(a)));
 }
 
 function oeffne(e) {

@@ -71,7 +71,7 @@ Zwischen zwei Einträgen steht ein Komma, nach dem letzten keins.
 Der Workflow „Automatik“ füllt die Schatzkammer mehrmals am Tag (geplant alle 30 Minuten, GitHub lässt aber viele Läufe aus) (`data/auto-media.json`, nicht von Hand ändern):
 
 - **YouTube:** Trage in `data/members.json` bei `youtube` die Kanal-ID ein, zum Beispiel `"youtube": "UC_x5XG1OV2P6uZZ5FSM9Ttw"`. Der Name mit `@` reicht nicht. Du findest die ID auf der Kanalseite in der Beschreibung unter **Kanal teilen > Kanal-ID kopieren**. Geholt werden die 15 neuesten Videos je Kanal. Ein Schlüssel ist nicht nötig.
-- **Twitch:** Läuft automatisch, sobald Schritt 4 erledigt ist. Geholt werden je Kanal die 15 beliebtesten Clips der letzten 90 Tage, bei weniger Clips auch ältere.
+- **Twitch:** Läuft automatisch, sobald Schritt 4 erledigt ist. Geholt werden je Kanal die 20 neuesten Clips. Ohne Schritt 4 bleiben die eingetragenen Clips stehen.
 - **TikTok:** Trage bei `tiktok` den Kontonamen ohne `@` ein. Geholt werden die Videos, die TikTok in der öffentlichen Profil-Einbettung zeigt, meist 13. Das ist keine zugesicherte Schnittstelle: Sperrt TikTok den Abruf, bleiben die alten Videos stehen, und ohne Videos erscheint stattdessen eine Karte mit dem Profil.
 
 ## 4. Live-Status und Twitch-Clips

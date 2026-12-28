@@ -28,8 +28,9 @@ DATEN = WURZEL / "data"
 ZIEL = DATEN / "auto-media.json"
 UPLOADS = WURZEL / "assets" / "uploads"
 COVER = WURZEL / "assets" / "auto"
-PRO_QUELLE = 15  # Videos bzw. Clips je Kanal
-TWITCH_TAGE = 90  # Zeitraum für die beliebtesten Twitch-Clips
+PRO_QUELLE = 15  # Videos je Kanal
+TWITCH_CLIPS = 20  # neueste Clips je Kanal
+TWITCH_TAGE = (14, 30, 90, 365, None)  # Zeiträume in Tagen, None = alle
 FEHLER = (OSError, ValueError, KeyError, ET.ParseError)
 NS = {"a": "http://www.w3.org/2005/Atom", "yt": "http://www.youtube.com/xml/schemas/2015"}
 ENDUNGEN = {".png": "bild", ".jpg": "bild", ".jpeg": "bild", ".webp": "bild", ".gif": "bild", ".mp4": "clip", ".webm": "clip"}
@@ -116,16 +117,20 @@ def tiktok(mitglied, konto):
 
 
 def twitch(mitglied, nutzer_id, kopf):
-    """Beliebte Clips der letzten 90 Tage, aufgefüllt mit den beliebtesten aller Zeiten."""
+    """Die neuesten Clips. Twitch sortiert nur nach Aufrufen, deshalb wird der Zeitraum
+    schrittweise größer, bis genug Clips da sind, und hier nach Datum sortiert."""
     jetzt = datetime.now(timezone.utc)
     form = "%Y-%m-%dT%H:%M:%SZ"
-    grund = {"broadcaster_id": nutzer_id, "first": PRO_QUELLE}
-    zeitraum = {"started_at": (jetzt - timedelta(days=TWITCH_TAGE)).strftime(form), "ended_at": jetzt.strftime(form)}
     clips = {}
-    for frage in ({**grund, **zeitraum}, grund):
-        if len(clips) < PRO_QUELLE:
-            for c in anfrage(f"https://api.twitch.tv/helix/clips?{urllib.parse.urlencode(frage)}", kopf=kopf)["data"]:
-                clips.setdefault(c["id"], c)
+    for tage in TWITCH_TAGE:
+        frage = {"broadcaster_id": nutzer_id, "first": 100}
+        if tage:
+            frage |= {"started_at": (jetzt - timedelta(days=tage)).strftime(form), "ended_at": jetzt.strftime(form)}
+        for c in anfrage(f"https://api.twitch.tv/helix/clips?{urllib.parse.urlencode(frage)}", kopf=kopf)["data"]:
+            clips.setdefault(c["id"], c)
+        if len(clips) >= TWITCH_CLIPS:
+            break
+    neueste = sorted(clips.values(), key=lambda c: c["created_at"], reverse=True)[:TWITCH_CLIPS]
     return [{
         "typ": "clip",
         "titel": c["title"],
@@ -134,7 +139,7 @@ def twitch(mitglied, nutzer_id, kopf):
         "src": f"https://clips.twitch.tv/{c['id']}",
         "vorschau": c["thumbnail_url"],
         "quelle": f"twitch:{mitglied}",
-    } for c in list(clips.values())[:PRO_QUELLE]]
+    } for c in neueste]
 
 
 def uploads(mitglieder, alt):
