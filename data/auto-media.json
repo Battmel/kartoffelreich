@@ -507,6 +507,17 @@
   },
   {
     "typ": "clip",
+    "titel": "TikTok-Video",
+    "mitglied": [
+      "kim"
+    ],
+    "datum": "2026-12-29",
+    "src": "https://www.tiktok.com/@garkeinempfang/video/7724654899710971158",
+    "quelle": "tiktok:kim",
+    "vorschau": "assets/auto/tiktok-7724654899710971158.jpg"
+  },
+  {
+    "typ": "clip",
     "titel": "Spawntraped 🥸🫡",
     "mitglied": [
       "kim"
@@ -603,17 +614,6 @@
     "src": "https://www.tiktok.com/@garkeinempfang/video/7662116170090237206",
     "quelle": "tiktok:kim",
     "vorschau": "assets/auto/tiktok-7662116170090237206.jpg"
-  },
-  {
-    "typ": "clip",
-    "titel": "wo ist euer safespace? (bild)",
-    "mitglied": [
-      "kim"
-    ],
-    "datum": "2026-07-05",
-    "src": "https://www.tiktok.com/@garkeinempfang/video/7659123108619586838",
-    "quelle": "tiktok:kim",
-    "vorschau": "assets/auto/tiktok-7659123108619586838.jpg"
   },
   {
     "typ": "clip",
